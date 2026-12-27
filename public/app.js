@@ -1,4 +1,4 @@
-import { languages, isLanguage, chooseLanguage, translate, localFormats } from './i18n.js?v=10';
+import { languages, isLanguage, chooseLanguage, translate, localFormats } from './i18n.js?v=11';
 const $ = id => document.getElementById(id);
 const on = (id, handler) => $(id).addEventListener('click', handler);
 const store = {
@@ -650,8 +650,14 @@ function renderDownloads() {
   $('noDownloads').textContent = t('noDownloads');
   $('noDownloads').hidden = $('recentDownloads').hidden || activity.items.length > 0;
   const date = new Intl.DateTimeFormat(lang, { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+  // Avoid downloading every animated thumbnail again when just one card changes.
+  const list = $('recentDownloads');
+  const existing = new Map(Array.from(list.children, row => [row.dataset.card,row]));
   const rows = activity.items.map(item => {
+    const key = [lang,item.seq,item.alternate?.seq].join('/');
+    if (existing.has(key)) return existing.get(key);
     const row = document.createElement('li');
+    row.dataset.card = key;
     const img = document.createElement('img');
     img.alt = t('gifTitle');
     img.loading = 'lazy';
@@ -677,7 +683,7 @@ function renderDownloads() {
     row.append(img, badge, sizes, time, links);
     return row;
   });
-  $('recentDownloads').replaceChildren(...rows);
+  list.replaceChildren(...rows);
   $('activity').hidden = false;
 }
 
@@ -693,8 +699,14 @@ async function refreshDownloads(event) {
     if (!response.ok) return;
     const data = await response.json();
     data.items = data.items.filter(item => item.shared);
-    if (activity && (data.total < activity.total || (data.total === activity.total &&
-        JSON.stringify(data.items) === JSON.stringify(activity.items)))) return;
+    if (activity && data.total < activity.total) return;
+    if (activity && JSON.stringify(data.items) === JSON.stringify(activity.items)) {
+      if (data.total !== activity.total) {
+        activity.total = data.total;
+        $('downloadCount').textContent = data.total.toLocaleString(document.documentElement.lang);
+      }
+      return;
+    }
     activity = data;
     renderDownloads();
   } catch { /* A statistics failure must not block saving a file. */ }
