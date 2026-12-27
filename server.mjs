@@ -59,6 +59,17 @@ export function rangeOf(header, length) {
 
 export function createHandler(service = createService(), counter = createCounter()) {
   const visitors = new Map();
+  async function downloaded(format, size, previewId) {
+    const seq = counter.recordDownload();
+    const time = Date.now();
+    if (previewId) {
+      try {
+        const gif = await service.preview(previewId);
+        if (gif) counter.publish(seq, format, size, time, gif);
+      } catch { /* A missing clip or busy encoder should not lose a download. */ }
+    }
+    return counter.downloads();
+  }
   function limit(req, bucket = 'media') {
     const forwarded = req.headers['x-real-ip'];
     const ip = process.env.TRUST_PROXY === '1' && isIP(forwarded || '') ? forwarded : req.socket.remoteAddress;
@@ -85,6 +96,41 @@ export function createHandler(service = createService(), counter = createCounter
     try {
       const url = new URL(req.url, 'http://localhost');
       const path = url.pathname;
+      const preview = /^\/api\/previews\/([1-9]\d{0,14})\.gif$/.exec(path);
+      if (preview && ['GET','HEAD'].includes(req.method)) {
+        const gif = counter.preview(Number(preview[1]));
+        if (!gif) throw new AppError(404, 'notFound');
+        return send(200, 'image/gif', gif);
+      }
+      if (path === '/api/downloads' && req.method === 'GET') {
+        return json(200, counter.downloads());
+      }
+      // Blob downloads never hit the attachment route. Only accept explicit
+      // download events, never a preview, conversion or share-sheet open.
+      if (path === '/api/downloads' && req.method === 'POST') {
+        limit(req, 'downloads');
+        const body = await payload(req);
+        const { kind, size, id } = body;
+        const format = kind === 'small' ? 'gif' : kind;
+        const max = (format === 'mp4' ? 32 : 24) * 1024 * 1024;
+        if (!['gif','mp4'].includes(format) || !Number.isSafeInteger(size) || size < 1 || size > max ||
+            (body.publish !== undefined && typeof body.publish !== 'boolean') ||
+            Object.keys(body).some(k => !['id','kind','size','publish'].includes(k))) {
+          throw new AppError(400, 'badLink');
+        }
+        if (id !== undefined) {
+          if (typeof id !== 'string' || !/^[0-9a-f]{32}$/.test(id)) throw new AppError(400, 'badLink');
+          try {
+            const file = service.media(id, kind);
+            if (file.bytes.length !== size) throw new AppError(400, 'badLink');
+          } catch (err) {
+            // A browser can still save a blob after its temporary server copy expired.
+            if (err.status !== 410) throw err;
+            return json(200, await downloaded(format, size));
+          }
+        }
+        return json(200, await downloaded(format, size, body.publish ? id : null));
+      }
       if (req.method === 'POST' && path === '/api/visit') {
         limit(req, 'visits');
         const body = await payload(req);
@@ -116,6 +162,13 @@ export function createHandler(service = createService(), counter = createCounter
       };
       const range = rangeOf(req.headers.range, bytes.length);
       if (range === false) return send(416, type, '', { 'Content-Range': 'bytes */' + bytes.length });
+      if (disposition === 'attachment' && req.method === 'GET' &&
+          (!range || (range.start === 0 && range.end === bytes.length - 1))) {
+        const publish = url.searchParams.get('preview') === '1' && req.headers['sec-fetch-site'] === 'same-origin';
+        res.once('finish', () => {
+          downloaded(mp4 ? 'mp4' : 'gif', bytes.length, publish ? file[1] : null).catch(() => {});
+        });
+      }
       if (range === null) return send(200, type, bytes, headers);
       const { start, end } = range;
       headers['Content-Range'] = 'bytes ' + start + '-' + end + '/' + bytes.length;

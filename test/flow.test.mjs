@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { Readable } from 'node:stream';
+import { EventEmitter } from 'node:events';
 import { createService } from '../lib/service.mjs';
 import { createHandler } from '../server.mjs';
 import { createCounter } from '../lib/visits.mjs';
@@ -17,16 +18,16 @@ const id = '1234567890123456789';
 const link = 'https://x.com/example_author/status/' + id;
 const address = 'https://video.twimg.com/tweet_video/sample_clip.mp4';
 
-function endpoint(service, counter) {
+function endpoint(service, counter = { recordDownload: () => 1, downloads: () => ({total:1,items:[]}) }) {
   const handler = createHandler(service, counter);
   return async function call(url, body, headers = {}, method = body ? 'POST' : 'GET') {
     const req = Readable.from(body ? [Buffer.from(JSON.stringify(body))] : []);
     Object.assign(req, { method, url, headers:{'content-type':'application/json',...headers}, socket:{remoteAddress:'127.0.0.1'} });
     const result = {};
-    await handler(req, {
+    await handler(req, Object.assign(new EventEmitter(), {
       writeHead(code,values){result.status = code; result.headers = values;},
-      end(buffer){result.data = buffer; if (result.headers['Content-Type'].startsWith('application/json') && buffer) result.json = JSON.parse(buffer);}
-    });
+      end(buffer){result.data = buffer; if (result.headers['Content-Type'].startsWith('application/json') && buffer) result.json = JSON.parse(buffer); this.emit('finish');}
+    }));
     return result;
   };
 }
@@ -54,6 +55,62 @@ test('visits count once per valid request and survive reopening the database', a
   counter.close();
   other.close();
   assert.equal(counter.record(), 12);
+});
+
+test('download total survives trimming, concurrent arrivals, opt-out and reopen', async t => {
+  const folder = await mkdtemp(join(tmpdir(), 'loopdrop-downloads-'));
+  const counter = createCounter(join(folder, 'stats.sqlite'));
+  t.after(async () => { counter.close(); await rm(folder, {recursive:true, force:true}); });
+  assert.equal(counter.record(), 1);
+  assert.deepEqual(counter.downloads(), {total:0, items:[]});
+  const ids = Array.from({length:12}, () => counter.recordDownload());
+  for (const seq of ids.reverse()) counter.publish(seq, seq%2 ? 'gif':'mp4', 120, Date.now(), Buffer.of(seq));
+  counter.recordDownload();
+  counter.close();
+  assert.equal(counter.record(), 2);
+  assert.equal(counter.downloads().total, 13);
+  assert.deepEqual(counter.downloads().items.map(i => i.seq), [12,11,10,9,8,7,6,5,4,3]);
+  assert.equal(counter.preview(2), undefined);
+  assert.equal(counter.preview(3)[0], 3);
+});
+
+test('downloads distinguish explicit saves from previews and only publish verified animations', async t => {
+  const folder = await mkdtemp(join(tmpdir(), 'loopdrop-gallery-'));
+  const counter = createCounter(join(folder, 'stats.sqlite'));
+  const service = createService({request: async () => new Response(mp4)});
+  t.after(async () => { service.close(); counter.close(); await rm(folder, {recursive:true, force:true}); });
+  const call = endpoint(service, counter);
+  const stats = '/api/downloads';
+  const clip = (await call('/api/resolve',{sample:true})).json;
+  const gif = (await call('/api/gif',{id:clip.id,compact:true})).json;
+  const event = {id:clip.id, kind:'small',size:gif.size,publish:true};
+  await call(gif.path);
+  await call(clip.path);
+  await call(clip.path+'?download=1',null,{},'HEAD');
+  await call(clip.path+'?download=1',null,{range:'bytes=0-30'});
+  assert.equal((await call(stats,event,{'sec-fetch-site':'cross-site'})).status,403);
+  for (const bad of [{kind:'jpeg'}, {size:1}, {publish:'true'}, {url:link}]) {
+    assert.equal((await call(stats,{...event,...bad})).status,400);
+  }
+  assert.equal((await call(stats)).json.total,0);
+  const result = (await call(stats,event)).json;
+  assert.equal(result.total,1);
+  assert.equal(result.items[0].format,'gif');
+  assert.deepEqual(Object.keys(result.items[0]).sort(),['format','seq','size','time']);
+  const image = await call('/api/previews/1.gif');
+  assert.equal(image.headers['Content-Type'],'image/gif');
+  const info = await inspect(Buffer.from(image.data),24);
+  assert.ok(info.width <= 224 && Number(info.duration) <= 3.1);
+  await call(clip.path+'?download=1&preview=1',null,{'sec-fetch-site':'same-origin'});
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(counter.downloads().items.map(i=>i.format),['mp4','gif']);
+  await call(stats,{...event,publish:false});
+  await call(stats,{kind:'mp4',size:200});
+  const direct = (await call('/api/resolve',{url:address})).json;
+  await call(stats,{id:direct.id,kind:'mp4',size:direct.size,publish:true});
+  assert.equal(counter.downloads().total,5);
+  assert.equal(counter.downloads().items.length,2);
+  assert.equal((await call('/api/previews/5.gif')).status,404);
 });
 
 test('visit rate limits are independent of media requests', async () => {

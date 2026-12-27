@@ -1,4 +1,4 @@
-import { languages, isLanguage, chooseLanguage, translate, localFormats } from './i18n.js?v=2';
+import { languages, isLanguage, chooseLanguage, translate, localFormats } from './i18n.js?v=3';
 const $ = id => document.getElementById(id);
 const on = (id, handler) => $(id).addEventListener('click', handler);
 const store = {
@@ -17,6 +17,7 @@ let preference = store.get('language', 'auto');
 if (!isLanguage(preference)) preference = 'auto';
 let code, fmt;
 let visitCount;
+let activity;
 const t = (key, args) => translate(code, key, args);
 const mb = bytes => fmt.size(bytes);
 const dimensions = file => '\u2066' + fmt.n(file.width) + ' × ' + fmt.n(file.height) + '\u2069';
@@ -49,6 +50,7 @@ function setLanguage(pref) {
   label(document.querySelector('nav'), 'LoopDrop');
   label($('github'), t('github'), true);
   renderVisits();
+  renderDownloads();
   $('languageName').textContent = languages[code];
   $('languageTitle').textContent = t('language');
   label($('language'), t('language') + ' · ' + languages[code], true);
@@ -114,6 +116,8 @@ function setLanguage(pref) {
     $(id).querySelectorAll('h3,p').forEach((node,i) => { node.textContent=t(keys[i]); });
   }
   $('privacyFiles').append(' ' + t('historyPrivacy'));
+  if (!staticMode) $('privacyFiles').append(' ' + t('previewPrivacy'));
+  $('publishLabel').querySelector('span').textContent = t('publish');
   theme(root.dataset.theme === 'dark');
   refreshLabels();
 }
@@ -178,6 +182,16 @@ video.addEventListener('loadeddata', () => {
   if (video.videoWidth) backdrop.getContext('2d').drawImage(video, 0, 0, 32, 32);
 });
 const download = $('download');
+download.addEventListener('click', event => {
+  if (staticMode || event.defaultPrevented || !status.file || !current || !download.hasAttribute('href')) return;
+  if (!status.file.blobUrl) {
+    // The attachment route counts completed responses itself.
+    setTimeout(refreshDownloads, 1500);
+    return;
+  }
+  const kind = format === 'gif' && $('small').checked ? 'small' : format;
+  refreshDownloads({ id: current.id, kind, size: status.file.info.size, publish: canPublish() });
+});
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let current = null;
 let task = null;
@@ -288,10 +302,21 @@ function message(text, error = false) {
   status.tip = text;
   refreshLabels();
 }
+function canPublish() {
+  return !$('publishLabel').hidden && $('publish').checked;
+}
+function setDownloadLink(file) {
+  download.href = file.blobUrl || file.info.path + '?download=1' + (canPublish() ? '&preview=1' : '');
+}
+$('publish').checked = store.get('publish', 'on') === 'on';
+$('publish').addEventListener('change', () => {
+  store.set('publish', $('publish').checked ? 'on' : 'off');
+  if (status.file) setDownloadLink(status.file);
+});
 function enableDownload(file) {
   const gif = format === 'gif';
   const name = file.info.name + '.' + format;
-  download.href = file.blobUrl || file.info.path + '?download=1';
+  setDownloadLink(file);
   download.download = name;
   download.removeAttribute('aria-disabled');
   download.classList.remove('loading');
@@ -395,6 +420,7 @@ on('share', async () => {
 
 function render(info) {
   current = info;
+  $('publishLabel').hidden = staticMode || info.browser || !(info.sample || info.url?.startsWith('https://x.com/'));
   document.body.classList.add('has-result');
   $('result').hidden = false;
   $('example').hidden = true;
@@ -557,8 +583,68 @@ async function recordVisit() {
   } catch { /* The downloader works even if statistics are unavailable. */ }
 }
 
+const toggleActivity = $('activityToggle');
+function setGalleryOpen(open) {
+  toggleActivity.setAttribute('aria-expanded', String(open));
+  $('recentDownloads').hidden = !open;
+  $('noDownloads').hidden = !open || !!activity?.items.length;
+}
+setGalleryOpen(!reducedMotion.matches);
+on('activityToggle', () => setGalleryOpen($('recentDownloads').hidden));
+
+function renderDownloads() {
+  if (!activity) return;
+  const lang = document.documentElement.lang;
+  $('activityTitle').textContent = t('recentDownloads');
+  $('downloadLabel').textContent = t('downloads');
+  $('downloadCount').textContent = activity.total.toLocaleString(lang);
+  $('noDownloads').textContent = t('noDownloads');
+  $('noDownloads').hidden = $('recentDownloads').hidden || activity.items.length > 0;
+  const date = new Intl.DateTimeFormat(lang, { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+  const rows = activity.items.map(item => {
+    const row = document.createElement('li');
+    const img = document.createElement('img');
+    img.alt = t('gifTitle');
+    img.loading = 'lazy';
+    img.src = '/api/previews/' + item.seq + '.gif';
+    const badge = document.createElement('bdi');
+    badge.className = 'file-type ' + item.format;
+    badge.textContent = item.format.toUpperCase();
+    const size = document.createElement('bdi');
+    size.textContent = mb(item.size);
+    const time = document.createElement('time');
+    time.dateTime = new Date(item.time).toISOString();
+    time.textContent = date.format(item.time);
+    row.append(img, badge, size, time);
+    return row;
+  });
+  $('recentDownloads').replaceChildren(...rows);
+  $('activity').hidden = false;
+}
+
+async function refreshDownloads(event) {
+  if (!event && document.visibilityState !== 'visible') return;
+  try {
+    const options = { credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(8000) };
+    if (event) Object.assign(options, {
+      method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(event)
+    });
+    const response = await fetch('/api/downloads', options);
+    if (!response.ok) return;
+    const data = await response.json();
+    if (activity && (data.total < activity.total || (data.total === activity.total &&
+        data.items.map(x => x.seq).join() === activity.items.map(x => x.seq).join()))) return;
+    activity = data;
+    renderDownloads();
+  } catch { /* A statistics failure must not block saving a file. */ }
+}
+
 setLanguage(preference);
 if (!staticMode) {
   document.addEventListener('visibilitychange', recordVisit);
   recordVisit();
+  refreshDownloads();
+  document.addEventListener('visibilitychange', () => refreshDownloads());
+  setInterval(refreshDownloads, 15000);
 }

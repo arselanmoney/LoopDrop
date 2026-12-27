@@ -1,4 +1,4 @@
-import { languages, translations } from './languages.js?v=2';
+import { languages, translations } from './languages.js?v=3';
 export { languages };
 
 export const isLanguage = code => typeof code === 'string' && Object.hasOwn(languages, code);

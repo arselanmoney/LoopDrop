@@ -22,6 +22,11 @@ export const languages = {
 
 export const translations = {
   "zh-CN": {
+    "downloads": "累计下载次数",
+    "recentDownloads": "最近 10 条下载",
+    "noDownloads": "暂无公开动图预览",
+    "publish": "在首页公开展示本次下载的动图预览",
+    "previewPrivacy": "勾选公开展示时，首页会显示最长 3 秒的无声动图、下载格式、大小和时间。仅保留最近 10 条公开预览。",
     "github": "在 GitHub 上给 LoopDrop 点 Star",
     "visits": "累计访问次数",
     "title": "{x} 动图下载器",
@@ -113,6 +118,11 @@ export const translations = {
     "tools": "服务器缺少 FFmpeg 或 FFprobe，请联系站点管理员。"
   },
   "zh-TW": {
+    "downloads": "累計下載次數",
+    "recentDownloads": "最近 10 筆下載",
+    "noDownloads": "暫無公開動圖預覽",
+    "publish": "在首頁公開顯示這次下載的動圖預覽",
+    "previewPrivacy": "勾選公開顯示時，首頁會展示最長 3 秒的無聲動圖、格式、大小和時間。僅保留最近 10 筆公開預覽。",
     "github": "在 GitHub 上為 LoopDrop 加星",
     "visits": "累計瀏覽次數",
     "title": "{x} 動圖下載器",
@@ -204,6 +214,11 @@ export const translations = {
     "tools": "伺服器缺少 FFmpeg 或 FFprobe，請聯絡管理員。"
   },
   "en": {
+    "downloads": "Total downloads",
+    "recentDownloads": "Last 10 downloads",
+    "noDownloads": "No public previews yet",
+    "publish": "Show an animated preview publicly on the homepage",
+    "previewPrivacy": "When enabled, the homepage shows a silent preview of up to 3 seconds, format, size and download time. Only the latest 10 public previews are kept.",
     "github": "Star LoopDrop on GitHub",
     "visits": "Total page views",
     "title": "{x} GIF Downloader",
@@ -295,6 +310,11 @@ export const translations = {
     "tools": "The server needs FFmpeg and FFprobe. Contact the site owner."
   },
   "ja": {
+    "downloads": "累計ダウンロード数",
+    "recentDownloads": "最近のダウンロード10件",
+    "noDownloads": "公開プレビューはまだありません",
+    "publish": "ホームに動画プレビューを公開する",
+    "previewPrivacy": "有効にすると、最長3秒の無音プレビュー、形式、サイズ、ダウンロード日時を公開します。最新の10件だけを保存します。",
     "github": "GitHub で LoopDrop にスターを付ける",
     "visits": "累計閲覧数",
     "title": "{x} GIF ダウンローダー",
@@ -386,6 +406,11 @@ export const translations = {
     "tools": "サーバーに FFmpeg または FFprobe がありません。管理者にご連絡ください。"
   },
   "ko": {
+    "downloads": "총 다운로드 수",
+    "recentDownloads": "최근 다운로드 10건",
+    "noDownloads": "공개된 미리보기가 없습니다",
+    "publish": "홈에 움직이는 미리보기 공개",
+    "previewPrivacy": "선택하면 최대 3초의 무음 미리보기와 형식, 크기, 다운로드 시간이 홈에 공개됩니다. 최근 10건만 보관합니다.",
     "github": "GitHub에서 LoopDrop에 스타 주기",
     "visits": "누적 조회수",
     "title": "{x} GIF 다운로더",
@@ -477,6 +502,11 @@ export const translations = {
     "tools": "서버에 FFmpeg 또는 FFprobe가 없습니다. 관리자에게 문의하세요."
   },
   "es": {
+    "downloads": "Descargas totales",
+    "recentDownloads": "Últimas 10 descargas",
+    "noDownloads": "Aún no hay vistas previas públicas",
+    "publish": "Mostrar una vista previa animada pública en la portada",
+    "previewPrivacy": "Si activas esta opción, se publican hasta 3 segundos sin audio, el formato, el tamaño y la hora. Solo se conservan las últimas 10 vistas previas públicas.",
     "github": "Dale una estrella a LoopDrop en GitHub",
     "visits": "Visitas totales",
     "title": "Descargar GIF de {x}",
@@ -568,6 +598,11 @@ export const translations = {
     "tools": "Falta FFmpeg o FFprobe en el servidor. Avisa al administrador."
   },
   "fr": {
+    "downloads": "Total des téléchargements",
+    "recentDownloads": "10 derniers téléchargements",
+    "noDownloads": "Aucun aperçu public pour le moment",
+    "publish": "Publier un aperçu animé sur la page d’accueil",
+    "previewPrivacy": "Si activé, un aperçu muet de 3 secondes maximum, le format, la taille et l’heure sont publiés. Seuls les 10 derniers aperçus publics sont conservés.",
     "github": "Donner une étoile à LoopDrop sur GitHub",
     "visits": "Total des vues",
     "title": "Télécharger un GIF de {x}",
@@ -659,6 +694,11 @@ export const translations = {
     "tools": "FFmpeg ou FFprobe manque sur le serveur. Contactez l’administrateur."
   },
   "de": {
+    "downloads": "Downloads insgesamt",
+    "recentDownloads": "Letzte 10 Downloads",
+    "noDownloads": "Noch keine öffentlichen Vorschauen",
+    "publish": "Animierte Vorschau auf der Startseite veröffentlichen",
+    "previewPrivacy": "Bei Aktivierung werden bis zu 3 Sekunden ohne Ton, Format, Größe und Uhrzeit veröffentlicht. Nur die letzten 10 öffentlichen Vorschauen bleiben gespeichert.",
     "github": "LoopDrop auf GitHub einen Stern geben",
     "visits": "Seitenaufrufe",
     "title": "{x} GIF-Downloader",
@@ -750,6 +790,11 @@ export const translations = {
     "tools": "FFmpeg oder FFprobe fehlt. Wende dich an den Betreiber."
   },
   "pt": {
+    "downloads": "Total de downloads",
+    "recentDownloads": "Últimos 10 downloads",
+    "noDownloads": "Ainda não há prévias públicas",
+    "publish": "Publicar uma prévia animada na página inicial",
+    "previewPrivacy": "Se ativada, a opção publica até 3 segundos sem áudio, formato, tamanho e horário. Só as 10 últimas prévias públicas são mantidas.",
     "github": "Dê uma estrela ao LoopDrop no GitHub",
     "visits": "Total de visitas",
     "title": "Baixar GIF do {x}",
@@ -841,6 +886,11 @@ export const translations = {
     "tools": "FFmpeg ou FFprobe não está disponível. Fale com o administrador."
   },
   "it": {
+    "downloads": "Download totali",
+    "recentDownloads": "Ultimi 10 download",
+    "noDownloads": "Nessuna anteprima pubblica",
+    "publish": "Pubblica un’anteprima animata nella pagina iniziale",
+    "previewPrivacy": "Se attivo, mostra fino a 3 secondi senza audio, formato, dimensioni e ora del download. Vengono conservate solo le ultime 10 anteprime pubbliche.",
     "github": "Dai una stella a LoopDrop su GitHub",
     "visits": "Visite totali",
     "title": "Scarica GIF da {x}",
@@ -932,6 +982,11 @@ export const translations = {
     "tools": "Sul server manca FFmpeg o FFprobe. Contatta il gestore."
   },
   "nl": {
+    "downloads": "Totaal gedownload",
+    "recentDownloads": "Laatste 10 downloads",
+    "noDownloads": "Nog geen openbare voorbeelden",
+    "publish": "Bewegend voorbeeld op de startpagina publiceren",
+    "previewPrivacy": "Indien ingeschakeld zijn maximaal 3 seconden zonder geluid, formaat, grootte en tijdstip zichtbaar. Alleen de laatste 10 openbare voorbeelden worden bewaard.",
     "github": "Geef LoopDrop een ster op GitHub",
     "visits": "Paginaweergaven",
     "title": "{x} GIF-downloader",
@@ -1023,6 +1078,11 @@ export const translations = {
     "tools": "FFmpeg of FFprobe ontbreekt op de server. Neem contact op met de beheerder."
   },
   "ru": {
+    "downloads": "Всего скачиваний",
+    "recentDownloads": "Последние 10 скачиваний",
+    "noDownloads": "Публичных превью пока нет",
+    "publish": "Показать анимацию на главной странице для всех",
+    "previewPrivacy": "Если включено, публикуются до 3 секунд без звука, формат, размер и время скачивания. Хранятся только 10 последних публичных превью.",
     "github": "Поставить звезду LoopDrop на GitHub",
     "visits": "Всего просмотров",
     "title": "Скачать GIF из {x}",
@@ -1114,6 +1174,11 @@ export const translations = {
     "tools": "На сервере нет FFmpeg или FFprobe. Свяжитесь с администратором."
   },
   "tr": {
+    "downloads": "Toplam indirme",
+    "recentDownloads": "Son 10 indirme",
+    "noDownloads": "Henüz herkese açık önizleme yok",
+    "publish": "Hareketli önizlemeyi ana sayfada herkese göster",
+    "previewPrivacy": "Açıldığında en fazla 3 saniyelik sessiz önizleme, biçim, boyut ve saat yayınlanır. Yalnızca son 10 herkese açık önizleme saklanır.",
     "github": "GitHub’da LoopDrop’a yıldız ver",
     "visits": "Toplam görüntüleme",
     "title": "{x} GIF İndirici",
@@ -1205,6 +1270,11 @@ export const translations = {
     "tools": "Sunucuda FFmpeg veya FFprobe eksik. Yöneticiye bildirin."
   },
   "ar": {
+    "downloads": "إجمالي التنزيلات",
+    "recentDownloads": "آخر 10 تنزيلات",
+    "noDownloads": "لا توجد معاينات عامة بعد",
+    "publish": "نشر معاينة متحركة على الصفحة الرئيسية",
+    "previewPrivacy": "عند التفعيل تُعرض معاينة صامتة لمدة تصل إلى 3 ثوانٍ مع التنسيق والحجم والوقت. لا تُحفظ إلا آخر 10 معاينات عامة.",
     "github": "امنح LoopDrop نجمة على GitHub",
     "visits": "إجمالي المشاهدات",
     "title": "تنزيل GIF من {x}",
@@ -1296,6 +1366,11 @@ export const translations = {
     "tools": "يفتقد الخادم FFmpeg أو FFprobe. تواصل مع مسؤول الموقع."
   },
   "hi": {
+    "downloads": "कुल डाउनलोड",
+    "recentDownloads": "पिछले 10 डाउनलोड",
+    "noDownloads": "अभी कोई सार्वजनिक प्रीव्यू नहीं है",
+    "publish": "होमपेज पर एनिमेटेड प्रीव्यू सार्वजनिक रूप से दिखाएँ",
+    "previewPrivacy": "चुनने पर 3 सेकंड तक का मूक प्रीव्यू, फ़ॉर्मैट, आकार और समय सार्वजनिक होंगे। केवल पिछले 10 सार्वजनिक प्रीव्यू रखे जाते हैं।",
     "github": "GitHub पर LoopDrop को स्टार दें",
     "visits": "कुल पेज व्यू",
     "title": "{x} GIF डाउनलोडर",
@@ -1387,6 +1462,11 @@ export const translations = {
     "tools": "सर्वर पर FFmpeg या FFprobe नहीं है। व्यवस्थापक से संपर्क करें।"
   },
   "id": {
+    "downloads": "Total unduhan",
+    "recentDownloads": "10 unduhan terbaru",
+    "noDownloads": "Belum ada pratinjau publik",
+    "publish": "Tampilkan pratinjau animasi secara publik di beranda",
+    "previewPrivacy": "Jika diaktifkan, pratinjau tanpa suara hingga 3 detik, format, ukuran, dan waktu ditampilkan. Hanya 10 pratinjau publik terbaru yang disimpan.",
     "github": "Beri bintang untuk LoopDrop di GitHub",
     "visits": "Total kunjungan",
     "title": "Pengunduh GIF {x}",
@@ -1478,6 +1558,11 @@ export const translations = {
     "tools": "FFmpeg atau FFprobe tidak tersedia di server. Hubungi pengelola."
   },
   "th": {
+    "downloads": "ยอดดาวน์โหลดทั้งหมด",
+    "recentDownloads": "10 รายการล่าสุด",
+    "noDownloads": "ยังไม่มีภาพตัวอย่างสาธารณะ",
+    "publish": "เผยแพร่ภาพเคลื่อนไหวตัวอย่างบนหน้าแรก",
+    "previewPrivacy": "เมื่อเปิดใช้ จะแสดงตัวอย่างแบบไม่มีเสียงสูงสุด 3 วินาที พร้อมรูปแบบ ขนาด และเวลา โดยเก็บเพียง 10 ตัวอย่างสาธารณะล่าสุด",
     "github": "ให้ดาว LoopDrop บน GitHub",
     "visits": "ยอดเข้าชมทั้งหมด",
     "title": "ดาวน์โหลด GIF จาก {x}",
@@ -1569,6 +1654,11 @@ export const translations = {
     "tools": "เซิร์ฟเวอร์ไม่มี FFmpeg หรือ FFprobe โปรดติดต่อผู้ดูแล"
   },
   "vi": {
+    "downloads": "Tổng lượt tải",
+    "recentDownloads": "10 lượt tải gần đây",
+    "noDownloads": "Chưa có bản xem trước công khai",
+    "publish": "Công khai ảnh động xem trước trên trang chủ",
+    "previewPrivacy": "Khi bật, trang chủ hiển thị tối đa 3 giây không âm thanh, định dạng, kích thước và thời gian. Chỉ lưu 10 bản xem trước công khai gần nhất.",
     "github": "Gắn sao cho LoopDrop trên GitHub",
     "visits": "Tổng lượt xem",
     "title": "Tải GIF từ {x}",
