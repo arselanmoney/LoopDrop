@@ -184,7 +184,7 @@ test('download total survives trimming, concurrent arrivals, opt-out and reopen'
   assert.equal(counter.record('192.0.2.1'), 1);
   assert.deepEqual(counter.downloads(), {total:0, items:[]});
   const ids = Array.from({length:12}, () => counter.recordDownload());
-  for (const seq of ids.reverse()) counter.publish(seq, seq%2 ? 'gif':'mp4', 120, Date.now(), Buffer.of(seq), Buffer.alloc(120));
+  for (const seq of ids.reverse()) counter.publish(seq, seq%2 ? 'gif':'mp4', 120, Date.now(), Buffer.of(seq), Buffer.alloc(120,seq));
   counter.recordDownload();
   counter.close();
   assert.equal(counter.record('192.0.2.2'), 2);
@@ -192,6 +192,53 @@ test('download total survives trimming, concurrent arrivals, opt-out and reopen'
   assert.deepEqual(counter.downloads().items.map(i => i.seq), [12,11,10,9,8,7,6,5,4,3]);
   assert.equal(counter.preview(2), undefined);
   assert.equal(counter.preview(3)[0], 3);
+});
+
+test('existing duplicate shares collapse to the latest full file without changing totals', async t => {
+  const folder = await mkdtemp(join(tmpdir(),'loopdrop-upgrade-'));
+  const file = join(folder,'stats.sqlite');
+  const counter = createCounter(file);
+  t.after(async () => { counter.close(); await rm(folder,{recursive:true,force:true}); });
+  const db = new DatabaseSync(file);
+  db.exec(`
+    CREATE TABLE download_total(id INTEGER PRIMARY KEY,total INTEGER);
+    INSERT INTO download_total VALUES (1,55);
+    CREATE TABLE download_previews(seq INTEGER PRIMARY KEY,format TEXT,size INTEGER,time INTEGER,gif BLOB);
+    CREATE TABLE shared_files(seq INTEGER PRIMARY KEY REFERENCES download_previews(seq) ON DELETE CASCADE,bytes BLOB);
+    INSERT INTO download_previews VALUES
+      (42,'gif',1,42,X'11'),(43,'gif',1,43,X'11'),(44,'gif',1,44,X'11'),
+      (45,'gif',1,45,X'11'),(46,'gif',1,46,X'22');
+    INSERT INTO shared_files VALUES (42,X'AA'),(43,X'AA'),(44,X'AA'),(45,X'BB'),(46,X'BB');
+  `);
+  db.close();
+  for(let pass=0;pass<2;pass++){
+    assert.equal(counter.downloads().total,55);
+    assert.deepEqual(counter.downloads().items.map(i=>i.seq),[46,44]);
+    assert.equal(counter.preview(45),undefined);
+    assert.equal(counter.sharedFile(42),undefined);
+    assert.equal(counter.sharedFile(44)[0],0xaa);
+    assert.equal(counter.sharedFile(46)[0],0xbb);
+    counter.close();
+  }
+});
+
+test('repeat shares move to the top without evicting unrelated files or accepting late duplicates', async t => {
+  const folder = await mkdtemp(join(tmpdir(),'loopdrop-repeat-'));
+  const counter = createCounter(join(folder,'stats.sqlite'));
+  t.after(async () => { counter.close(); await rm(folder,{recursive:true,force:true}); });
+  const publish=(seq,n)=>counter.publish(seq,'gif',1,seq,Buffer.of(1),Buffer.of(n));
+  for(let i=1;i<=10;i++) publish(counter.recordDownload('gif'),i);
+  const late=counter.recordDownload('gif');
+  publish(counter.recordDownload('gif'),5);
+  publish(late,5);
+  assert.deepEqual(counter.downloads().items.map(i=>i.seq),[12,10,9,8,7,6,4,3,2,1]);
+  assert.equal(counter.sharedFile(5),undefined);
+  assert.equal(counter.sharedFile(11),undefined);
+  assert.equal(counter.report(1).gif,12);
+  assert.equal(counter.downloads().total,12);
+  publish(counter.recordDownload('gif'),13);
+  assert.equal(counter.sharedFile(1),undefined);
+  assert.equal(counter.downloads().items.length,10);
 });
 
 test('legacy preview-only rows stay out of the gallery and cannot be retrieved', async t => {
@@ -291,12 +338,12 @@ test('gallery saves only share the selected file, count once and expire with the
   assert.equal(video.headers['Content-Type'],'video/mp4');
   assert.deepEqual(Buffer.from(video.data),mp4);
   assert.equal(counter.downloads().total,4);
-  for(let i=0;i<10;i++) counter.publish(counter.recordDownload(),'gif',120,Date.now(),image.data,Buffer.alloc(120));
+  for(let i=0;i<10;i++) counter.publish(counter.recordDownload(),'gif',120,Date.now(),image.data,Buffer.alloc(120,i));
   assert.equal((await call(save)).status,404);
   assert.equal((await call(preview)).status,404);
-  assert.equal((await call('/api/shared/4.mp4')).status,404);
+  assert.equal((await call('/api/shared/3.mp4')).status,404);
   assert.equal(counter.sharedFile(1),undefined);
-  assert.equal(counter.sharedFile(4),undefined);
+  assert.equal(counter.sharedFile(3),undefined);
 });
 
 test('download reporting requires media delivery or a recent browser fallback', async () => {
