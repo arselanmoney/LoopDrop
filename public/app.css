@@ -69,6 +69,15 @@ header { padding-top: calc(28px + env(safe-area-inset-top)); z-index: 1 }
 nav { display: flex; align-items: center; gap: 12px; color: var(--muted) }
 nav button { min-height: 42px; padding: 0 9px; border-radius: 12px; font-size: .9rem; font-weight: 550; gap: 7px; color: color-mix(in srgb, var(--ink) 32%, var(--muted)) }
 nav .icon { width: 18px; height: 18px; stroke-width: 1.9 }
+#github { min-width: 40px; min-height: 40px; border-radius: 12px; color: var(--ink); font-size: .9rem; font-weight: 600 }
+#github svg { width: 20px; height: 20px; fill: currentColor }
+#github:hover { color: var(--blue); background: var(--soft) }
+@media (min-width: 901px) {
+  #github { padding-inline: 12px; box-shadow: inset 0 0 0 1px var(--line); background-color: var(--outer) }
+}
+@media (max-width: 900px) {
+  #github span { display: none }
+}
 .divider { height: 17px; width: 1px; background: color-mix(in srgb,var(--pale) 28%,transparent); margin: 0 3px }
 #theme { padding: 0; width: 40px; height: 40px; border-radius: 50%; min-height: 40px }
 #theme .icon { width: 21px; height: 21px }
@@ -301,7 +310,15 @@ h1[data-length="long"] { font-size: clamp(2.05rem,3.9vw,3.45rem) }
 #formatLabel { left: auto; inset-inline-start: 12px }
 dialog p, .feedback p, .history-setting, h2 { overflow-wrap: anywhere }
 #preferences { gap: 6px 9px }
-footer { gap: 8px }
+footer { gap: 8px; display: grid; grid-template-columns: 1fr auto 1fr }
+footer button { grid-column: 3; justify-self: end }
+#visits { display: inline-flex; gap: 6px; align-items: center; color: var(--muted) }
+#visitCount { font-variant-numeric: tabular-nums; font-weight: 600 }
+@media (max-width: 600px) {
+  footer { grid-template-columns: 1fr 1fr; row-gap: 4px }
+  footer button { grid-column: 2; grid-row: 1 }
+  #visits { grid-column: 1 / -1; grid-row: 2; justify-self: center }
+}
 footer button { text-align: end }
 [dir="rtl"] { font-family: "Segoe UI", Tahoma, Arial, sans-serif }
 [dir="rtl"] .brand { font-family: Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif }
@@ -347,7 +364,7 @@ footer button { text-align: end }
 @media (max-width: 374px) {
   .brand { gap: 5px; font-size: 1.1rem }
   .brand img { width: 30px; height: 30px }
-  nav [data-open],nav #theme { width: 36px; min-width: 36px }
+  nav [data-open],nav #theme,nav #github { width: 36px; min-width: 36px }
   nav .icon,nav #theme .icon { width: 18px; height: 18px }
   #languageList button { font-size: .89rem; padding-inline: 6px }
   .paste { font-size: .85rem; padding-inline: 8px }
@@ -355,7 +372,6 @@ footer button { text-align: end }
   #languages .dialog-top { padding-inline: 4px }
   #result .player { height: clamp(196px,32svh,310px) }
 }
-@media(max-width: 305px) {
+@media(max-width: 335px) {
   .brand { font-size: 0; gap: 0 }
-  footer { flex-wrap: wrap }
 }

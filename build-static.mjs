@@ -9,6 +9,7 @@ const embed = async (file,type) => 'data:' + type + ';base64,' + (await readFile
 
 const css = await read('public/app.css');
 let html = (await read('public/index.html'))
+  .replace(/\?v=\d+(?=")/g, '')
   .replace('<html lang="zh-CN">','<html lang="zh-CN" data-static>')
   .replace('class="brand" href="/"','class="brand" href=""')
   .replace(/ +<link rel="(?:module)?preload".*?\n/g,'')

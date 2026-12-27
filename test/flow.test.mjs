@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { Readable } from 'node:stream';
 import { createService } from '../lib/service.mjs';
 import { createHandler } from '../server.mjs';
+import { createCounter } from '../lib/visits.mjs';
 import { translations } from '../public/languages.js';
 import { probe, convert } from '../lib/convert.mjs';
 import { Palette, GifWriter } from '../public/encoder.js';
@@ -16,8 +17,8 @@ const id = '1234567890123456789';
 const link = 'https://x.com/example_author/status/' + id;
 const address = 'https://video.twimg.com/tweet_video/sample_clip.mp4';
 
-function endpoint(service) {
-  const handler = createHandler(service);
+function endpoint(service, counter) {
+  const handler = createHandler(service, counter);
   return async function call(url, body, headers = {}, method = body ? 'POST' : 'GET') {
     const req = Readable.from(body ? [Buffer.from(JSON.stringify(body))] : []);
     Object.assign(req, { method, url, headers:{'content-type':'application/json',...headers}, socket:{remoteAddress:'127.0.0.1'} });
@@ -29,6 +30,38 @@ function endpoint(service) {
     return result;
   };
 }
+
+test('visits count once per valid request and survive reopening the database', async t => {
+  const folder = await mkdtemp(join(tmpdir(), 'loopdrop-views-'));
+  const path = join(folder, 'data', 'visits.sqlite');
+  const counter = createCounter(path);
+  const other = createCounter(path);
+  t.after(async () => {
+    counter.close();
+    other.close();
+    await rm(folder, { recursive: true, force: true });
+  });
+  const call = endpoint({}, counter);
+  const visit = '/api/visit';
+  assert.equal((await call(visit)).status, 404);
+  assert.equal((await call(visit, {}, {'sec-fetch-site':'cross-site'})).status, 403);
+  assert.equal((await call(visit, {total:100})).status, 400);
+  assert.equal((await call('/healthz')).status, 200);
+  const results = await Promise.all(Array.from({ length: 10 }, () => call(visit, {})));
+  assert.deepEqual(results.map(r => r.json.total).sort((a,b) => a-b), [1,2,3,4,5,6,7,8,9,10]);
+  assert.match(results[0].headers['Cache-Control'], /no-store/);
+  assert.equal(other.record(), 11);
+  counter.close();
+  other.close();
+  assert.equal(counter.record(), 12);
+});
+
+test('visit rate limits are independent of media requests', async () => {
+  const call = endpoint({ resolve: () => ({ok:true}) }, { record: () => 1 });
+  for (let n=0; n<30; n++) assert.equal((await call('/api/visit', {})).status, 200);
+  assert.equal((await call('/api/visit', {})).status, 429);
+  assert.equal((await call('/api/resolve', {sample:true})).status, 200);
+});
 
 test('HTTP errors return a stable code and a translated message', async t => {
   const service = createService();

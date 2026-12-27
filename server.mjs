@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { createService } from './lib/service.mjs';
 import { AppError } from './lib/source.mjs';
 import { checkTools } from './lib/convert.mjs';
+import { createCounter } from './lib/visits.mjs';
 
 const assets = new Map([
   ['/i18n.js', ['i18n.js', 'text/javascript; charset=utf-8']],
@@ -56,9 +57,9 @@ export function rangeOf(header, length) {
   return start <= end && start < length ? { start, end } : false;
 }
 
-export function createHandler(service = createService()) {
+export function createHandler(service = createService(), counter = createCounter()) {
   const visitors = new Map();
-  function limit(req) {
+  function limit(req, bucket = 'media') {
     const forwarded = req.headers['x-real-ip'];
     const ip = process.env.TRUST_PROXY === '1' && isIP(forwarded || '') ? forwarded : req.socket.remoteAddress;
     const now = Date.now();
@@ -66,10 +67,11 @@ export function createHandler(service = createService()) {
       for (const [key, row] of visitors) if (row.until < now) visitors.delete(key);
       if (visitors.size > 8192) throw new AppError(503, 'busy');
     }
-    let row = visitors.get(ip);
+    const key = bucket + '/' + ip;
+    let row = visitors.get(key);
     if (!row || now >= row.until) {
       row = { until: now + 60000, count: 0 };
-      visitors.set(ip, row);
+      visitors.set(key, row);
     }
     if (++row.count > 30) throw new AppError(429, 'rate');
   }
@@ -83,6 +85,12 @@ export function createHandler(service = createService()) {
     try {
       const url = new URL(req.url, 'http://localhost');
       const path = url.pathname;
+      if (req.method === 'POST' && path === '/api/visit') {
+        limit(req, 'visits');
+        const body = await payload(req);
+        if (Object.keys(body).length) throw new AppError(400, 'badLink');
+        return json(200, { total: counter.record() });
+      }
       if (req.method === 'POST' && ['/api/resolve', '/api/gif'].includes(path)) {
         limit(req);
         const body = await payload(req);
@@ -124,7 +132,9 @@ export function createHandler(service = createService()) {
 
 export async function start(service, port = Number(process.env.PORT || 3210), host = process.env.HOST || '127.0.0.1') {
   await checkTools();
-  const server = createServer({ requestTimeout: 20000, headersTimeout: 10000 }, createHandler(service));
+  const counter = createCounter();
+  const server = createServer({ requestTimeout: 20000, headersTimeout: 10000 }, createHandler(service, counter));
+  server.once('close', () => counter.close());
   server.listen(port, host, () => console.log('LoopDrop  http://' + host + ':' + server.address().port + '/'));
   return server;
 }

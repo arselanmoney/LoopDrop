@@ -1,4 +1,4 @@
-import { languages, isLanguage, chooseLanguage, translate, localFormats } from './i18n.js';
+import { languages, isLanguage, chooseLanguage, translate, localFormats } from './i18n.js?v=2';
 const $ = id => document.getElementById(id);
 const on = (id, handler) => $(id).addEventListener('click', handler);
 const store = {
@@ -16,6 +16,7 @@ const staticMode = document.documentElement.hasAttribute('data-static');
 let preference = store.get('language', 'auto');
 if (!isLanguage(preference)) preference = 'auto';
 let code, fmt;
+let visitCount;
 const t = (key, args) => translate(code, key, args);
 const mb = bytes => fmt.size(bytes);
 const dimensions = file => '\u2066' + fmt.n(file.width) + ' × ' + fmt.n(file.height) + '\u2069';
@@ -46,6 +47,8 @@ function setLanguage(pref) {
   document.querySelector('.subtitle').textContent = t('subtitle');
   label(document.querySelector('.brand'), 'LoopDrop');
   label(document.querySelector('nav'), 'LoopDrop');
+  label($('github'), t('github'), true);
+  renderVisits();
   $('languageName').textContent = languages[code];
   $('languageTitle').textContent = t('language');
   label($('language'), t('language') + ' · ' + languages[code], true);
@@ -531,4 +534,31 @@ document.querySelectorAll('dialog').forEach(dialog => {
 });
 edit();
 
+function renderVisits() {
+  if (visitCount === undefined) return;
+  $('visitLabel').textContent = t('visits');
+  $('visitCount').textContent = visitCount.toLocaleString(document.documentElement.lang);
+  $('visits').hidden = false;
+}
+
+async function recordVisit() {
+  if (document.visibilityState !== 'visible') return;
+  document.removeEventListener('visibilitychange', recordVisit);
+  try {
+    const res = await fetch('/api/visit', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
+      credentials: 'omit', signal: AbortSignal.timeout(8000)
+    });
+    if (!res.ok) return;
+    const { total } = await res.json();
+    if (!Number.isSafeInteger(total) || total < 1) return;
+    visitCount = total;
+    renderVisits();
+  } catch { /* The downloader works even if statistics are unavailable. */ }
+}
+
 setLanguage(preference);
+if (!staticMode) {
+  document.addEventListener('visibilitychange', recordVisit);
+  recordVisit();
+}

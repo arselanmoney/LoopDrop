@@ -22,6 +22,8 @@ export const languages = {
 
 export const translations = {
   "zh-CN": {
+    "github": "在 GitHub 上给 LoopDrop 点 Star",
+    "visits": "累计访问次数",
     "title": "{x} 动图下载器",
     "subtitle": "粘贴 X（Twitter）帖子链接，保存为 GIF 动图或 MP4 视频",
     "language": "语言",
@@ -111,6 +113,8 @@ export const translations = {
     "tools": "服务器缺少 FFmpeg 或 FFprobe，请联系站点管理员。"
   },
   "zh-TW": {
+    "github": "在 GitHub 上為 LoopDrop 加星",
+    "visits": "累計瀏覽次數",
     "title": "{x} 動圖下載器",
     "subtitle": "貼上 X（Twitter）貼文連結，儲存為 GIF 動圖或 MP4 影片",
     "language": "語言",
@@ -200,6 +204,8 @@ export const translations = {
     "tools": "伺服器缺少 FFmpeg 或 FFprobe，請聯絡管理員。"
   },
   "en": {
+    "github": "Star LoopDrop on GitHub",
+    "visits": "Total page views",
     "title": "{x} GIF Downloader",
     "subtitle": "Paste a link to an X (Twitter) post to save a GIF or MP4.",
     "language": "Language",
@@ -289,6 +295,8 @@ export const translations = {
     "tools": "The server needs FFmpeg and FFprobe. Contact the site owner."
   },
   "ja": {
+    "github": "GitHub で LoopDrop にスターを付ける",
+    "visits": "累計閲覧数",
     "title": "{x} GIF ダウンローダー",
     "subtitle": "X（Twitter）の投稿リンクを貼り付けて、GIF や MP4 を保存",
     "language": "言語",
@@ -378,6 +386,8 @@ export const translations = {
     "tools": "サーバーに FFmpeg または FFprobe がありません。管理者にご連絡ください。"
   },
   "ko": {
+    "github": "GitHub에서 LoopDrop에 스타 주기",
+    "visits": "누적 조회수",
     "title": "{x} GIF 다운로더",
     "subtitle": "X(트위터) 게시물 링크를 붙여넣고 GIF 또는 MP4로 저장하세요.",
     "language": "언어",
@@ -467,6 +477,8 @@ export const translations = {
     "tools": "서버에 FFmpeg 또는 FFprobe가 없습니다. 관리자에게 문의하세요."
   },
   "es": {
+    "github": "Dale una estrella a LoopDrop en GitHub",
+    "visits": "Visitas totales",
     "title": "Descargar GIF de {x}",
     "subtitle": "Pega el enlace de una publicación de X (Twitter) para guardar un GIF o un MP4.",
     "language": "Idioma",
@@ -556,6 +568,8 @@ export const translations = {
     "tools": "Falta FFmpeg o FFprobe en el servidor. Avisa al administrador."
   },
   "fr": {
+    "github": "Donner une étoile à LoopDrop sur GitHub",
+    "visits": "Total des vues",
     "title": "Télécharger un GIF de {x}",
     "subtitle": "Collez le lien d’une publication X (Twitter) pour enregistrer un GIF ou un MP4.",
     "language": "Langue",
@@ -645,6 +659,8 @@ export const translations = {
     "tools": "FFmpeg ou FFprobe manque sur le serveur. Contactez l’administrateur."
   },
   "de": {
+    "github": "LoopDrop auf GitHub einen Stern geben",
+    "visits": "Seitenaufrufe",
     "title": "{x} GIF-Downloader",
     "subtitle": "Füge einen Link zu einem Beitrag auf X (Twitter) ein und speichere ein GIF oder MP4.",
     "language": "Sprache",
@@ -734,6 +750,8 @@ export const translations = {
     "tools": "FFmpeg oder FFprobe fehlt. Wende dich an den Betreiber."
   },
   "pt": {
+    "github": "Dê uma estrela ao LoopDrop no GitHub",
+    "visits": "Total de visitas",
     "title": "Baixar GIF do {x}",
     "subtitle": "Cole o link de uma publicação do X (Twitter) para salvar um GIF ou MP4.",
     "language": "Idioma",
@@ -823,6 +841,8 @@ export const translations = {
     "tools": "FFmpeg ou FFprobe não está disponível. Fale com o administrador."
   },
   "it": {
+    "github": "Dai una stella a LoopDrop su GitHub",
+    "visits": "Visite totali",
     "title": "Scarica GIF da {x}",
     "subtitle": "Incolla il link di un post di X (Twitter) per salvare una GIF o un MP4.",
     "language": "Lingua",
@@ -912,6 +932,8 @@ export const translations = {
     "tools": "Sul server manca FFmpeg o FFprobe. Contatta il gestore."
   },
   "nl": {
+    "github": "Geef LoopDrop een ster op GitHub",
+    "visits": "Paginaweergaven",
     "title": "{x} GIF-downloader",
     "subtitle": "Plak een link naar een bericht op X (Twitter) en sla de GIF of MP4 op.",
     "language": "Taal",
@@ -1001,6 +1023,8 @@ export const translations = {
     "tools": "FFmpeg of FFprobe ontbreekt op de server. Neem contact op met de beheerder."
   },
   "ru": {
+    "github": "Поставить звезду LoopDrop на GitHub",
+    "visits": "Всего просмотров",
     "title": "Скачать GIF из {x}",
     "subtitle": "Вставьте ссылку на пост в X (Twitter), чтобы сохранить GIF или MP4.",
     "language": "Язык",
@@ -1090,6 +1114,8 @@ export const translations = {
     "tools": "На сервере нет FFmpeg или FFprobe. Свяжитесь с администратором."
   },
   "tr": {
+    "github": "GitHub’da LoopDrop’a yıldız ver",
+    "visits": "Toplam görüntüleme",
     "title": "{x} GIF İndirici",
     "subtitle": "Bir GIF veya MP4 kaydetmek için X (Twitter) gönderisinin bağlantısını yapıştırın.",
     "language": "Dil",
@@ -1179,6 +1205,8 @@ export const translations = {
     "tools": "Sunucuda FFmpeg veya FFprobe eksik. Yöneticiye bildirin."
   },
   "ar": {
+    "github": "امنح LoopDrop نجمة على GitHub",
+    "visits": "إجمالي المشاهدات",
     "title": "تنزيل GIF من {x}",
     "subtitle": "ألصق رابط منشور من X (تويتر) لحفظ صورة GIF أو فيديو MP4.",
     "language": "اللغة",
@@ -1268,6 +1296,8 @@ export const translations = {
     "tools": "يفتقد الخادم FFmpeg أو FFprobe. تواصل مع مسؤول الموقع."
   },
   "hi": {
+    "github": "GitHub पर LoopDrop को स्टार दें",
+    "visits": "कुल पेज व्यू",
     "title": "{x} GIF डाउनलोडर",
     "subtitle": "GIF या MP4 सेव करने के लिए X (Twitter) की पोस्ट का लिंक पेस्ट करें।",
     "language": "भाषा",
@@ -1357,6 +1387,8 @@ export const translations = {
     "tools": "सर्वर पर FFmpeg या FFprobe नहीं है। व्यवस्थापक से संपर्क करें।"
   },
   "id": {
+    "github": "Beri bintang untuk LoopDrop di GitHub",
+    "visits": "Total kunjungan",
     "title": "Pengunduh GIF {x}",
     "subtitle": "Tempel tautan postingan X (Twitter) untuk menyimpan GIF atau MP4.",
     "language": "Bahasa",
@@ -1446,6 +1478,8 @@ export const translations = {
     "tools": "FFmpeg atau FFprobe tidak tersedia di server. Hubungi pengelola."
   },
   "th": {
+    "github": "ให้ดาว LoopDrop บน GitHub",
+    "visits": "ยอดเข้าชมทั้งหมด",
     "title": "ดาวน์โหลด GIF จาก {x}",
     "subtitle": "วางลิงก์โพสต์จาก X (Twitter) เพื่อบันทึก GIF หรือ MP4",
     "language": "ภาษา",
@@ -1535,6 +1569,8 @@ export const translations = {
     "tools": "เซิร์ฟเวอร์ไม่มี FFmpeg หรือ FFprobe โปรดติดต่อผู้ดูแล"
   },
   "vi": {
+    "github": "Gắn sao cho LoopDrop trên GitHub",
+    "visits": "Tổng lượt xem",
     "title": "Tải GIF từ {x}",
     "subtitle": "Dán liên kết bài đăng trên X (Twitter) để lưu GIF hoặc MP4.",
     "language": "Ngôn ngữ",
