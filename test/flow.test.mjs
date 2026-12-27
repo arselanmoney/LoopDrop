@@ -10,6 +10,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { createService } from '../lib/service.mjs';
 import { createHandler } from '../server.mjs';
 import { createCounter } from '../lib/visits.mjs';
+import { adminAccess } from '../lib/admin.mjs';
 import { createTrafficGuard } from '../lib/traffic.mjs';
 import { AppError } from '../lib/source.mjs';
 import { translations } from '../public/languages.js';
@@ -21,8 +22,8 @@ const id = '1234567890123456789';
 const link = 'https://x.com/example_author/status/' + id;
 const address = 'https://video.twimg.com/tweet_video/sample_clip.mp4';
 
-function endpoint(service, counter = { recordDownload: () => 1, downloads: () => ({total:1,items:[]}) }) {
-  const handler = createHandler(service, counter);
+function endpoint(service, counter = { recordDownload: () => 1, downloads: () => ({total:1,items:[]}) }, admin) {
+  const handler = createHandler(service, counter, admin);
   return async function call(url, body, headers = {}, method = body ? 'POST' : 'GET') {
     const req = Readable.from(body ? [Buffer.from(JSON.stringify(body))] : []);
     Object.assign(req, { method, url, headers:{'content-type':'application/json',...headers}, socket:{remoteAddress:'127.0.0.1'} });
@@ -34,6 +35,79 @@ function endpoint(service, counter = { recordDownload: () => 1, downloads: () =>
     return result;
   };
 }
+
+test('daily sponsor clicks reset at UTC+8 midnight and retain historical totals after restart and pruning',async t=>{
+  const folder=await mkdtemp(join(tmpdir(),'loopdrop-analytics-'));
+  let now=Date.parse('2026-12-27T23:59:59+08:00');
+  const counter=createCounter(join(folder,'stats.sqlite'),()=>now);
+  t.after(async()=>{counter.close();await rm(folder,{recursive:true,force:true})});
+  const ip='192.0.2.1';
+  counter.record(ip,{country:'JP',source:'github'});
+  counter.record(ip,{click:true});
+  counter.record('::ffff:192.0.2.1',{click:true});
+  counter.record('192.0.2.2');
+  counter.recordDownload('gif');
+  counter.close();
+  assert.equal(counter.report(1).todayClicks,1);
+  now+=1000;
+  assert.equal(counter.report(1).todayClicks,0);
+  counter.record(ip,{click:true});
+  counter.record(ip,{click:true});
+  counter.recordDownload('mp4',true);
+  const week=counter.report(7);
+  assert.deepEqual([week.visitors,week.clicks,week.adClicks,week.todayClicks],[2,1,2,1]);
+  assert.deepEqual(week.timeline.map(d=>d.clicks),[1,1]);
+  assert.deepEqual([week.gif,week.mp4,week.gallery,week.downloads],[1,1,1,2]);
+  assert.equal(counter.report(1).visitors,1);
+  assert.equal(counter.report(1).countries[0].name,'JP');
+  assert.equal(counter.report(1).sources[0].name,'github');
+  assert.ok(!JSON.stringify(week).includes(ip));
+  now+=91*86400000;
+  assert.equal(counter.report(90).visitors,0);
+  assert.equal(counter.report(0).adClicks,2);
+  assert.equal(counter.report(0).clicks,1);
+});
+
+test('admin sessions, country trust, source validation and private click counts',async t=>{
+  const folder=await mkdtemp(join(tmpdir(),'loopdrop-admin-'));
+  const file=join(folder,'admin.key'),password='a'.repeat(64);
+  const counter=createCounter(join(folder,'stats.sqlite'));
+  let now=0;
+  const call=endpoint({},counter,adminAccess(file,()=>now));
+  const env=['TRUST_PROXY','TRUST_CF_COUNTRY'].map(key=>[key,process.env[key]]);
+  t.after(async()=>{
+    for(const [key,value] of env) {if(value===undefined)delete process.env[key];else process.env[key]=value;}
+    counter.close();await rm(folder,{recursive:true,force:true});
+  });
+  const login='/api/admin/login',report='/api/admin/report',click='/api/sponsor-click';
+  assert.equal((await call(report,{range:0})).status,401);
+  assert.equal((await call(login,{password})).status,401);
+  await writeFile(file,password);
+  assert.equal((await call(login,{password:'bad'})).status,401);
+  assert.equal((await call(login,{password},{'sec-fetch-site':'cross-site'})).status,403);
+  const auth={'x-loopdrop-session':(await call(login,{password})).json.token};
+  process.env.TRUST_PROXY='1';
+  process.env.TRUST_CF_COUNTRY='0';
+  const headers={'x-real-ip':'192.0.2.2','cf-ipcountry':'US'};
+  assert.equal((await call(click,{source:'https://example.org/'})).status,400);
+  assert.equal((await call(click,{}, {'sec-fetch-site':'cross-site'})).status,403);
+  assert.deepEqual((await call(click,{source:'x'},headers)).json,{ok:true});
+  assert.equal((await call(report,{range:1},auth)).json.countries[0].name,'XX');
+  process.env.TRUST_CF_COUNTRY='1';
+  assert.deepEqual((await call('/api/visit',{},headers)).json,{total:1});
+  const stats=await call(report,{range:0},auth);
+  assert.equal(stats.json.countries[0].name,'US');
+  assert.equal(stats.json.adClicks,1);
+  assert.match(stats.headers['Cache-Control'],/no-store/);
+  assert.equal((await call(report,{range:8},auth)).status,400);
+  await call('/api/admin/logout',{},auth);
+  assert.equal((await call(report,{range:0},auth)).status,401);
+  const second={'x-loopdrop-session':(await call(login,{password})).json.token};
+  now+=4*3600000;
+  assert.equal((await call(report,{range:1},second)).status,401);
+  for(const url of ['/admin','/admin.js','/admin.css','/world.json'])assert.equal((await call(url)).status,200);
+  assert.equal((await call('/data/admin.key')).status,404);
+});
 
 test('one visit per IP across refreshes, connections and restarts, independent of old page views', async t => {
   const folder = await mkdtemp(join(tmpdir(), 'loopdrop-views-'));

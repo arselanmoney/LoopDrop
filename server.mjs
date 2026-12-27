@@ -7,8 +7,15 @@ import { AppError } from './lib/source.mjs';
 import { checkTools } from './lib/convert.mjs';
 import { createCounter } from './lib/visits.mjs';
 import { createTrafficGuard } from './lib/traffic.mjs';
+import { countryOf, sources } from './lib/analytics.mjs';
+import { adminAccess } from './lib/admin.mjs';
 
 const assets = new Map([
+  ['/admin', ['admin.html', 'text/html; charset=utf-8']],
+  ['/admin/', ['admin.html', 'text/html; charset=utf-8']],
+  ['/admin.css', ['admin.css', 'text/css; charset=utf-8']],
+  ['/admin.js', ['admin.js', 'text/javascript; charset=utf-8']],
+  ['/world.json', ['world.json', 'application/json']],
   ['/i18n.js', ['i18n.js', 'text/javascript; charset=utf-8']],
   ['/languages.js', ['languages.js', 'text/javascript; charset=utf-8']],
   ['/', ['index.html', 'text/html; charset=utf-8']],
@@ -65,7 +72,7 @@ export function rangeOf(header, length) {
   return start <= end && start < length ? { start, end } : false;
 }
 
-export function createHandler(service = createService(), counter = createCounter()) {
+export function createHandler(service = createService(), counter = createCounter(), admin = adminAccess()) {
   const guard = createTrafficGuard();
   // Keep short-lived evidence for browser fallback and blobs saved after cache eviction.
   const recent = new Map();
@@ -85,7 +92,7 @@ export function createHandler(service = createService(), counter = createCounter
   }
   let sharedInFlight = 0;
   async function downloaded(format, size, previewId, full) {
-    const seq = counter.recordDownload();
+    const seq = counter.recordDownload(format);
     const time = Date.now();
     if (previewId && full) {
       try {
@@ -142,7 +149,7 @@ export function createHandler(service = createService(), counter = createCounter
           res.once('close', release);
           res.once('finish', () => {
             // Saving from the gallery must not republish or reorder a post.
-            try { counter.recordDownload(); } catch { /* file already sent */ }
+            try { counter.recordDownload(format,true); } catch { /* file already sent */ }
           });
         }
         return send(200, type, bytes, headers);
@@ -182,11 +189,31 @@ export function createHandler(service = createService(), counter = createCounter
         } else useReport('fallback/' + ip);
         return json(200, await downloaded(format, size, body.publish ? id : null, full));
       }
-      if (req.method === 'POST' && path === '/api/visit') {
-        guard.limit(net, 'visits');
+      if (req.method === 'POST' && path.startsWith('/api/admin/')) {
+        const login=path==='/api/admin/login';
+        guard.limit(net,login?'login':'admin',login?5:40);
+        const body=await payload(req);
+        if (login) {
+          const token=admin.login(body.password);
+          return token ? json(200,{token}) : json(401,{ok:false});
+        }
+        const token=req.headers['x-loopdrop-session'];
+        if (!admin.valid(token)) return json(401,{ok:false});
+        if (path==='/api/admin/logout') {
+          admin.logout(token);
+          return json(200,{ok:true});
+        }
+        if (path!=='/api/admin/report' || ![0,1,7,30,90].includes(body.range)) throw new AppError(400,'badLink');
+        return json(200,{...counter.report(body.range),edge:countryOf(req)});
+      }
+      if (req.method === 'POST' && ['/api/visit','/api/sponsor-click'].includes(path)) {
+        const click=path==='/api/sponsor-click';
+        guard.limit(net,click?'clicks':'visits',click?12:30);
         const body = await payload(req);
-        if (Object.keys(body).length) throw new AppError(400, 'badLink');
-        return json(200, { total: counter.record(ip) });
+        const {source='direct'}=body;
+        if (Object.keys(body).some(k=>k!=='source') || !sources.includes(source)) throw new AppError(400, 'badLink');
+        const total=counter.record(ip,{source,country:countryOf(req),click});
+        return json(200,click?{ok:true}:{total});
       }
       if (req.method === 'POST' && ['/api/resolve', '/api/gif'].includes(path)) {
         guard.limit(net, 'media');

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>数据后台 · LoopDrop</title>
+<link rel="icon" href="/logo.svg">
+<link rel="stylesheet" href="/admin.css?v=1">
+<script type="module" src="/admin.js?v=1"></script>
+</head>
+<body>
+<header><nav><a href="/"><img src="/logo.svg" alt="" width="30" height="30">LoopDrop</a><span>数据后台</span><button id="logout" hidden>退出登录</button></nav></header>
+<main>
+<form id="login" hidden>
+  <img src="/logo.svg" width="50" height="50" alt="">
+  <h1>管理员登录</h1><p>查看访客来源、下载趋势与赞助商数据</p>
+  <input name="username" autocomplete="username" value="admin" hidden>
+  <label for="password">管理密码</label>
+  <input type="password" id="password" placeholder="输入管理密码" autocomplete="current-password" required maxlength="128">
+  <button class="primary">进入后台</button>
+</form>
+<p role="alert" id="error" hidden></p>
+<div id="dashboard" hidden>
+  <div class="toolbar"><div><h1>网站概览</h1><p id="updated"></p></div>
+    <div class="tools">
+      <div id="ranges" class="switch" aria-label="统计周期">
+        <button data-days="1">今天</button><button data-days="7">7 天</button><button data-days="30">30 天</button><button data-days="90">90 天</button><button data-days="0" aria-pressed="true">累计</button>
+      </div>
+      <button id="refresh" title="刷新数据">刷新</button><button class="primary" id="export">导出 CSV</button>
+    </div>
+  </div>
+  <section id="tiles">
+    <article><h3>独立访客 IP</h3><strong id="visitors"></strong><p id="coverage"></p></article>
+    <article><h3>下载次数</h3><strong id="downloads"></strong><p id="gallery"></p></article>
+    <article><h3>今日广告点击</h3><strong id="todayClicks"></strong><p>xbrain商城 · 每天 00:00 重计</p></article>
+    <article><h3>广告点击合计</h3><strong id="adClicks"></strong><p id="clicks"></p></article>
+    <article><h3>广告点击率</h3><strong id="rate"></strong><p>点击 IP ÷ 同期可统计访客 IP</p></article>
+  </section>
+  <div class="split">
+    <article id="geo">
+      <div class="heading"><h2>访客地图</h2><div class="switch" id="metric"><button data-key="visitors" aria-pressed="true">独立 IP</button><button data-key="clicks">广告点击</button></div></div>
+      <div id="atlas"><svg id="map" role="img" aria-label="按国家或地区统计的 IP 分布" viewBox="0 0 990 400"></svg><output id="tip" hidden></output></div>
+      <div class="heading"><p id="unknown"></p><p class="scale">少 <i></i> 多</p></div>
+    </article>
+    <article><div class="heading"><h2>国家和地区</h2><span id="regionTotal"></span></div>
+      <div class="row labels"><span>地区</span><span>独立 IP</span><span>点击 IP</span></div>
+      <div id="countries"></div>
+    </article>
+  </div>
+  <div class="split">
+    <article><div class="heading"><h2>每日趋势</h2><span id="period"></span></div>
+      <div class="legend"><span>独立 IP</span><span>下载</span><span>点击 IP</span></div>
+      <div id="chart"><svg id="trend" viewBox="0 0 640 202" role="img" aria-label="每日访客、下载及广告点击趋势"></svg></div>
+      <p id="detail" aria-live="polite"></p>
+    </article>
+    <article><h2>首次访问渠道</h2><div class="row labels"><span>渠道</span><span>独立 IP</span><span>点击 IP</span></div><div id="sources"></div></article>
+  </div>
+  <article id="records">
+    <div class="heading"><h2>最近访客</h2><input type="search" id="filter" placeholder="筛选地区、渠道、编号" aria-label="筛选最近访客"></div>
+    <div class="scroll"><table><thead><tr><th>匿名 IP 编号</th><th>国家或地区</th><th>首次渠道</th><th>首次记录</th><th>最近访问</th><th>广告点击</th></tr></thead><tbody></tbody></table></div>
+    <p id="rows"></p>
+  </article>
+  <footer><p id="start"></p><p>按北京时间统计。每日按 IP 去重，跨日范围内再次去重。地区为 IP 出口的估算位置，来源取首次记录，未提供来源的访问合并为直接访问。每日明细保留 90 天。</p><p>底图数据来自 <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a>，仅用于流量分布示意。</p></footer>
+</div>
+</main>
+</body></html>

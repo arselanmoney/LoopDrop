@@ -90,6 +90,21 @@ npm run build:static
 
 离线测试使用内置原创短片、模拟的公开接口响应和实际 FFmpeg，涵盖语言匹配、翻译完整性、接口报错、格式选择、完整解码、循环标志、限流、缓存和拖动进度条。`node test/live.mjs` 默认用随项目提供的短片，在本机测试原片读取和小体积 GIF 转换。需要检查上游连接时，在命令后加一条带引号的公开帖子链接。两种检查都无需启动 HTTP 服务。
 
+## 管理后台
+
+服务器版访问 `/admin`。管理密码保存在持久卷的 `/app/data/admin.key`，缺少有效密码文件时禁止登录。首次配置在服务器的 Compose 项目目录执行下面的命令。它只新建文件，不覆盖已有密码。第二条命令会显示密码，请妥善保存。
+
+```sh
+docker compose exec -T app node -e "require('fs').writeFileSync('data/admin.key',require('crypto').randomBytes(32).toString('hex'),{mode:0o600,flag:'wx'})"
+docker compose exec -T app cat data/admin.key
+```
+
+仅通过 HTTPS 访问后台。登录会话限当前标签页，有效期 4 小时，退出或服务重启即失效。反代需允许 `/api/admin/` 的 POST 请求及 `X-LoopDrop-Session` 请求头。不要缓存报表或记录密码、请求体和会话头。静态版无后台及统计。
+
+- 首页独立 IP 终身去重。赞助广告点击按北京时间每天每个 IP 最多计 1 次，每天 00:00 开始新的一天。点击合计为每日数字之和，地图和点击率按所选时段对 IP 再次去重。广告点击率分母为有统计记录的独立访客 IP。只统计网页上报成功的点击，无法确认是否完成购买。
+- 地区和首次来源从升级后开始记录，不反推历史。来源按浏览器提供的引荐网站归类，不发送完整引荐地址。访客表显示摘要前缀、地区、首次渠道、首次与最近时间和点击状态。每日 IP 明细滚动保留 90 天，累计摘要和按日汇总保留。CSV 仅导出汇总和当前可用趋势。
+- 使用 Cloudflare 时，应先限制源站只接受 Cloudflare 流量，确保反代覆盖真实 IP 请求头。确认 [IP 地理位置](https://developers.cloudflare.com/network/ip-geolocation/) 已启用，再将容器环境变量 `TRUST_CF_COUNTRY` 与 `TRUST_PROXY` 都设为 `1`。否则按未知地区统计。出口位置仅供参考，地图使用本地 Natural Earth 数据。
+
 ## 运行细节
 
 首页按公网 IP 累计去重，同一 IP 首次打开首页计一次，刷新、隔天访问或重启服务都不重复计数。共享出口的访客会合并，同一访客更换出口或切换 IPv4 和 IPv6 可能增加计数。旧版的页面浏览总数保留在原表中，不计入独立 IP 总数。单文件静态版不参与统计或公开展示。

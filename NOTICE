@@ -15,6 +15,10 @@ External services and tools
   Caddy                  https://caddyserver.com/
   Shields.io             https://shields.io/
 
+The local dashboard map (public/world.json) is derived from Natural
+Earth Admin 0 Countries at 1:110m and label points at 1:10m.
+Made with Natural Earth. Public domain. https://www.naturalearthdata.com/
+
 FFmpeg and Caddy are separate programs. The server Dockerfile installs
 FFmpeg from Debian. The optional HTTPS setup uses the Caddy image.
 Their respective licenses apply to those programs.

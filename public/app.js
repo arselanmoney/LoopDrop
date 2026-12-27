@@ -1,4 +1,4 @@
-import { languages, isLanguage, chooseLanguage, translate, localFormats } from './i18n.js?v=8';
+import { languages, isLanguage, chooseLanguage, translate, localFormats } from './i18n.js?v=9';
 const $ = id => document.getElementById(id);
 const on = (id, handler) => $(id).addEventListener('click', handler);
 const store = {
@@ -580,12 +580,34 @@ function renderVisits() {
   $('visits').hidden = false;
 }
 
+// Classify locally. Never send a full referrer or a post URL to analytics.
+function referral() {
+  if (!document.referrer) return 'direct';
+  try {
+    const host = new URL(document.referrer).hostname;
+    if (host === location.hostname) return 'direct';
+    for (const [name, domains] of Object.entries({
+      x:['x.com','twitter.com','t.co'], github:['github.com'], google:['google.com','google.com.hk','google.co.jp'],
+      bing:['bing.com'], baidu:['baidu.com'], telegram:['t.me','telegram.org']
+    })) if (domains.some(d=>host===d || host.endsWith('.'+d))) return name;
+  } catch { return 'direct'; }
+  return 'other';
+}
+
+function trackSponsor(event) {
+  if (!event.isTrusted || (event.type==='auxclick' && event.button!==1)) return;
+  fetch('/api/sponsor-click', {
+    method:'POST', keepalive:true, credentials:'omit', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({source:referral()})
+  }).catch(()=>{}); // Always follow the sponsor link, even if reporting fails.
+}
+
 async function recordVisit() {
   if (document.visibilityState !== 'visible') return;
   document.removeEventListener('visibilitychange', recordVisit);
   try {
     const res = await fetch('/api/visit', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({source:referral()}),
       credentials: 'omit', signal: AbortSignal.timeout(8000)
     });
     if (!res.ok) return;
@@ -669,6 +691,9 @@ async function refreshDownloads(event) {
 
 setLanguage(preference);
 if (!staticMode) {
+  const partner = document.querySelector('.partner a');
+  partner.addEventListener('click',trackSponsor);
+  partner.addEventListener('auxclick',trackSponsor);
   document.addEventListener('visibilitychange', recordVisit);
   recordVisit();
   refreshDownloads();
