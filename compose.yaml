@@ -10,8 +10,15 @@ services:
     security_opt:
       - no-new-privileges:true
     tmpfs:
-      - /tmp:size=192m,mode=1777
+      - /tmp:size=192m,mode=1777,noexec,nosuid,nodev
+    cpus: 1.5
     mem_limit: 896m
+    memswap_limit: 896m
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
     pids_limit: 160
     ports:
       - "127.0.0.1:3210:3210"

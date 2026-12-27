@@ -1,12 +1,12 @@
 import { headerLanguage, translate } from './public/i18n.js';
 import { createServer } from 'node:http';
-import { isIP } from 'node:net';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { createService } from './lib/service.mjs';
 import { AppError } from './lib/source.mjs';
 import { checkTools } from './lib/convert.mjs';
 import { createCounter } from './lib/visits.mjs';
+import { createTrafficGuard } from './lib/traffic.mjs';
 
 const assets = new Map([
   ['/i18n.js', ['i18n.js', 'text/javascript; charset=utf-8']],
@@ -31,7 +31,14 @@ const policy = {
 };
 
 async function payload(req) {
-  if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '') || req.headers['sec-fetch-site'] === 'cross-site') {
+  const origin = req.headers.origin;
+  const host = req.headers.host;
+  if (origin && (!host || !['https://' + host, 'http://' + host].includes(origin))) {
+    throw new AppError(403, 'badLink');
+  }
+  if (Number(req.headers['content-length']) > 16384) throw new AppError(413, 'badLink');
+  if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '') ||
+      (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site'] !== 'same-origin')) {
     throw new AppError(403, 'badLink');
   }
   const parts = [];
@@ -58,7 +65,23 @@ export function rangeOf(header, length) {
 }
 
 export function createHandler(service = createService(), counter = createCounter()) {
-  const visitors = new Map();
+  const guard = createTrafficGuard();
+  // Keep short-lived evidence for browser fallback and blobs saved after cache eviction.
+  const recent = new Map();
+  function allowReport(key, uses) {
+    const now = Date.now();
+    for (const [id, item] of recent) {
+      if (item.until > now && recent.size < 2048) break;
+      recent.delete(id);
+    }
+    recent.delete(key);
+    recent.set(key, { uses, until:now + 30 * 60000 });
+  }
+  function useReport(key) {
+    const item = recent.get(key);
+    if (!item || item.until <= Date.now() || item.uses <= 0) throw new AppError(410, 'expired');
+    item.uses--;
+  }
   async function downloaded(format, size, previewId) {
     const seq = counter.recordDownload();
     const time = Date.now();
@@ -70,46 +93,41 @@ export function createHandler(service = createService(), counter = createCounter
     }
     return counter.downloads();
   }
-  function limit(req, bucket = 'media') {
-    const forwarded = req.headers['x-real-ip'];
-    const ip = process.env.TRUST_PROXY === '1' && isIP(forwarded || '') ? forwarded : req.socket.remoteAddress;
-    const now = Date.now();
-    if (visitors.size > 8192) {
-      for (const [key, row] of visitors) if (row.until < now) visitors.delete(key);
-      if (visitors.size > 8192) throw new AppError(503, 'busy');
-    }
-    const key = bucket + '/' + ip;
-    let row = visitors.get(key);
-    if (!row || now >= row.until) {
-      row = { until: now + 60000, count: 0 };
-      visitors.set(key, row);
-    }
-    if (++row.count > 30) throw new AppError(429, 'rate');
-    return ip;
-  }
   return async (req, res) => {
     const send = (code, type, body, headers = {}) => {
       if (res.destroyed) return;
       res.writeHead(code, { ...policy, 'Content-Type': type, 'Content-Length': Buffer.byteLength(body), ...headers });
       res.end(req.method === 'HEAD' ? undefined : body);
     };
-    const json = (status, data) => send(status, 'application/json; charset=utf-8', JSON.stringify(data));
+    const json = (status, data) => send(status, 'application/json; charset=utf-8', JSON.stringify(data),
+      status === 429 || status === 503 ? { 'Retry-After':'60' } : {});
     try {
+      if (req.url === '/healthz' && (req.method === 'GET' || req.method === 'HEAD')) return json(200, { ok:true });
+      const {ip,net} = guard.client(req);
+      if (req.url.length > 4096 || !req.url.startsWith('/') || req.url.startsWith('//') || req.url.includes('\\')) {
+        throw new AppError(400,'badLink');
+      }
       const url = new URL(req.url, 'http://localhost');
       const path = url.pathname;
+      if (req.method !== 'POST' && (path.startsWith('/api/') || path.startsWith('/media/')) && req.headers['sec-fetch-site'] === 'cross-site') {
+        throw new AppError(403, 'badLink');
+      }
       const preview = /^\/api\/previews\/([1-9]\d{0,14})\.gif$/.exec(path);
       if (preview && ['GET','HEAD'].includes(req.method)) {
+        guard.limit(net, 'previews', 180);
         const gif = counter.preview(Number(preview[1]));
         if (!gif) throw new AppError(404, 'notFound');
+        if (req.method === 'GET') guard.transfer(net, gif.byteLength);
         return send(200, 'image/gif', gif);
       }
       if (path === '/api/downloads' && req.method === 'GET') {
+        guard.limit(net, 'feed', 90);
         return json(200, counter.downloads());
       }
       // Blob downloads never hit the attachment route. Only accept explicit
       // download events, never a preview, conversion or share-sheet open.
       if (path === '/api/downloads' && req.method === 'POST') {
-        limit(req, 'downloads');
+        guard.limit(net, 'downloads');
         const body = await payload(req);
         const { kind, size, id } = body;
         const format = kind === 'small' ? 'gif' : kind;
@@ -127,24 +145,35 @@ export function createHandler(service = createService(), counter = createCounter
           } catch (err) {
             // A browser can still save a blob after its temporary server copy expired.
             if (err.status !== 410) throw err;
+            useReport(ip + '/' + id + '/' + kind + '/' + size);
             return json(200, await downloaded(format, size));
           }
-        }
+          useReport(ip + '/' + id + '/' + kind + '/' + size);
+        } else useReport('fallback/' + ip);
         return json(200, await downloaded(format, size, body.publish ? id : null));
       }
       if (req.method === 'POST' && path === '/api/visit') {
-        const ip = limit(req, 'visits');
+        guard.limit(net, 'visits');
         const body = await payload(req);
         if (Object.keys(body).length) throw new AppError(400, 'badLink');
         return json(200, { total: counter.record(ip) });
       }
       if (req.method === 'POST' && ['/api/resolve', '/api/gif'].includes(path)) {
-        limit(req);
+        guard.limit(net, 'media');
         const body = await payload(req);
-        return json(200, await (path === '/api/resolve' ? service.resolve(body) : service.gif(body)));
+        const resolve = path === '/api/resolve';
+        if (resolve ? (body.sample !== true && typeof body.url !== 'string') :
+            (typeof body.id !== 'string' || !/^[0-9a-f]{32}$/.test(body.id))) throw new AppError(400, 'badLink');
+        const result = await guard.work(net, async () => {
+          try { return await (resolve ? service.resolve(body) : service.gif(body)); }
+          catch (err) {
+            if (resolve && [502,504].includes(err.status)) allowReport('fallback/' + ip, 3);
+            throw err;
+          }
+        });
+        return json(200, result);
       }
       if (!['GET', 'HEAD'].includes(req.method)) throw new AppError(405, 'error');
-      if (path === '/healthz') return json(200, { ok: true });
       if (assets.has(path)) {
         const [file, mime] = assets.get(path);
         const bytes = await readFile(new URL('./public/' + file, import.meta.url));
@@ -152,6 +181,7 @@ export function createHandler(service = createService(), counter = createCounter
       }
       const file = /^\/media\/([0-9a-f]{32})(\.mp4|\.gif|-small\.gif)$/.exec(path);
       if (!file) throw new AppError(404, 'notFound');
+      guard.limit(net, 'files', 120);
       const format = file[2] === '.mp4' ? 'mp4' : file[2] === '.gif' ? 'gif' : 'small';
       const { bytes, info } = service.media(file[1], format);
       const mp4 = format === 'mp4';
@@ -163,6 +193,11 @@ export function createHandler(service = createService(), counter = createCounter
       };
       const range = rangeOf(req.headers.range, bytes.length);
       if (range === false) return send(416, type, '', { 'Content-Range': 'bytes */' + bytes.length });
+      if (req.method === 'GET') {
+        if (disposition === 'attachment') guard.limit(net, 'downloads');
+        guard.transfer(net, range ? range.end - range.start + 1 : bytes.length);
+        if (!range && disposition === 'inline') allowReport(ip + '/' + file[1] + '/' + format + '/' + bytes.length, 3);
+      }
       if (disposition === 'attachment' && req.method === 'GET' &&
           (!range || (range.start === 0 && range.end === bytes.length - 1))) {
         const publish = url.searchParams.get('preview') === '1' && req.headers['sec-fetch-site'] === 'same-origin';
@@ -175,7 +210,7 @@ export function createHandler(service = createService(), counter = createCounter
       headers['Content-Range'] = 'bytes ' + start + '-' + end + '/' + bytes.length;
       return send(206, type, bytes.subarray(start, end + 1), headers);
     } catch (err) {
-      const language = headerLanguage(req.headers['accept-language']);
+      const language = headerLanguage(req.headers['accept-language']?.slice(0,256));
       const errorResponse = code => ({ code, error: translate(language,code) });
       if (err instanceof AppError) return json(err.status, errorResponse(err.message));
       console.error('Request failed:', err.code || err.name);
@@ -187,7 +222,10 @@ export function createHandler(service = createService(), counter = createCounter
 export async function start(service, port = Number(process.env.PORT || 3210), host = process.env.HOST || '127.0.0.1') {
   await checkTools();
   const counter = createCounter();
-  const server = createServer({ requestTimeout: 20000, headersTimeout: 10000 }, createHandler(service, counter));
+  const server = createServer({ requestTimeout: 20000, headersTimeout: 10000,
+    connectionsCheckingInterval: 5000, maxHeaderSize: 16384 }, createHandler(service, counter));
+  server.maxConnections = 256;
+  server.setTimeout(120000);
   server.once('close', () => counter.close());
   server.listen(port, host, () => console.log('LoopDrop  http://' + host + ':' + server.address().port + '/'));
   return server;

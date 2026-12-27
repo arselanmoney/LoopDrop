@@ -10,6 +10,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { createService } from '../lib/service.mjs';
 import { createHandler } from '../server.mjs';
 import { createCounter } from '../lib/visits.mjs';
+import { createTrafficGuard } from '../lib/traffic.mjs';
+import { AppError } from '../lib/source.mjs';
 import { translations } from '../public/languages.js';
 import { probe, convert } from '../lib/convert.mjs';
 import { Palette, GifWriter } from '../public/encoder.js';
@@ -149,12 +151,62 @@ test('downloads distinguish explicit saves from previews and only publish verifi
   await new Promise(resolve => setImmediate(resolve));
   assert.deepEqual(counter.downloads().items.map(i=>i.format),['mp4','gif']);
   await call(stats,{...event,publish:false});
-  await call(stats,{kind:'mp4',size:200});
+  assert.equal((await call(stats,{kind:'mp4',size:200})).status,410);
   const direct = (await call('/api/resolve',{url:address})).json;
+  await call(direct.path);
   await call(stats,{id:direct.id,kind:'mp4',size:direct.size,publish:true});
-  assert.equal(counter.downloads().total,5);
+  assert.equal(counter.downloads().total,4);
   assert.equal(counter.downloads().items.length,2);
   assert.equal((await call('/api/previews/5.gif')).status,404);
+});
+
+test('download reporting requires media delivery or a recent browser fallback', async () => {
+  const call = endpoint({
+    resolve: async () => {throw new AppError(502, 'network');},
+    media: () => {throw new AppError(410, 'expired');}
+  });
+  const item = {kind:'mp4',size:1234};
+  const report = body => call('/api/downloads',body);
+  assert.equal((await report(item)).status,410);
+  assert.equal((await report({...item,id:'a'.repeat(32)})).status,410);
+  assert.equal((await call('/api/resolve',{url:link})).status,502);
+  for(let i=0;i<3;i++) assert.equal((await report(item)).status,200);
+  assert.equal((await report(item)).status,410);
+});
+
+test('limits are bounded by network, time, concurrent work and actual transfer size', async () => {
+  let now = 123;
+  const guard = createTrafficGuard(() => now);
+  const net = remoteAddress => guard.client({headers:{},socket:{remoteAddress}}).net;
+  const one = net('2001:db8::1');
+  assert.equal(one,net('2001:db8::ffff'));
+  assert.notEqual(one,net('2001:db8:1::1'));
+  guard.transfer(one,320*1024*1024);
+  assert.throws(() => guard.transfer(one,1),{status:429});
+  now += 60000;
+  guard.transfer(one,1);
+  let release;
+  const wait = new Promise(resolve => {release=resolve;});
+  const tasks = [guard.work(one,()=>wait),guard.work(one,()=>wait)];
+  await assert.rejects(guard.work(one,async()=>1),{status:429});
+  assert.equal(await guard.work(net('192.0.2.4'),async()=>2),2);
+  release();
+  await Promise.all(tasks);
+  assert.equal(await guard.work(one,async()=>3),3);
+});
+
+test('reject foreign origins, oversized JSON and cross-site media; limit feed reads independently',async()=>{
+  const call = endpoint({resolve:async()=>({ok:true})});
+  const req = headers=>call('/api/resolve',{sample:true},{host:'site.test',...headers});
+  assert.equal((await req({origin:'https://elsewhere.test'})).status,403);
+  assert.equal((await req({origin:'https://site.test','sec-fetch-site':'same-origin'})).status,200);
+  assert.equal((await req({'content-length':'20000'})).status,413);
+  assert.equal((await call('/api/downloads',null,{'sec-fetch-site':'cross-site'})).status,403);
+  for(let i=0;i<90;i++) assert.equal((await call('/api/downloads')).status,200);
+  const limited=await call('/api/downloads');
+  assert.equal(limited.status,429);
+  assert.equal(limited.headers['Retry-After'],'60');
+  assert.equal((await call('/healthz')).status,200);
 });
 
 test('visit rate limits are independent of media requests', async () => {

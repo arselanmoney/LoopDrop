@@ -207,7 +207,10 @@ async function api(path, body, signal) {
     method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept-Language': code }, body: JSON.stringify(body), signal
   });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw Object.assign(Error(data.code || 'error'), { status: response.status });
+  if (!response.ok) {
+    const fallback = response.status === 429 ? 'rate' : response.status === 503 ? 'busy' : 'error';
+    throw Object.assign(Error(data.code || fallback), { status: response.status });
+  }
   return data;
 }
 
@@ -340,7 +343,7 @@ function enableDownload(file) {
 
 async function loadFile(info, signal) {
   const result = await fetch(info.path, { signal });
-  if (!result.ok) throw Error('expired');
+  if (!result.ok) throw Error(result.status === 429 ? 'rate' : result.status === 503 ? 'busy' : 'expired');
   const blob = await result.blob();
   if (blob.size !== info.size) throw Error('network');
   return { info, blob, blobUrl: URL.createObjectURL(blob) };
