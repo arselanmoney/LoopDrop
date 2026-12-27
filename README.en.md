@@ -5,6 +5,7 @@
 <h1 align="center">LoopDrop</h1>
 
 <p align="center"><strong>Save a looping GIF or the original MP4 from a public X (Twitter) post.</strong></p>
+<p align="center"><strong><a href="https://xtoolbox.win/">Use LoopDrop online · xtoolbox.win</a></strong></p>
 <p align="center">18 languages · Mobile sharing · Single HTML file · Self-hosting with Docker</p>
 
 <p align="center">
@@ -56,6 +57,7 @@ LoopDrop follows your browser’s language preferences and supports [18 language
 
 | Goal | Start here |
 | --- | --- |
+| Use LoopDrop online | Open [xtoolbox.win](https://xtoolbox.win/), paste a public X post link and choose GIF or MP4 to download the file |
 | Use a static host | [Download the standalone page](https://github.com/arselanmoney/LoopDrop/raw/refs/heads/main/static/index.html), save it as `index.html` and upload it to the HTTPS site root |
 | Convert on your server | [Download the source](https://github.com/arselanmoney/LoopDrop/archive/refs/heads/main.zip) or run the commands below |
 | Use your own domain | See the [Nginx example](./deploy/nginx.conf) or [Caddy configuration](./deploy/Caddyfile) |

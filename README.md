@@ -5,6 +5,7 @@
 <h1 align="center">LoopDrop</h1>
 
 <p align="center"><strong>粘贴公开的 X（Twitter）帖子链接，保存循环 GIF 或原始 MP4。</strong></p>
+<p align="center"><strong><a href="https://xtoolbox.win/">在线使用 LoopDrop · xtoolbox.win</a></strong></p>
 <p align="center">18 种界面语言 · 手机相册保存 · 单文件静态版 · Docker 自托管</p>
 
 <p align="center">
@@ -56,6 +57,7 @@ X 上标为 GIF 的动图，实际播放的往往是一段 MP4。LoopDrop 可以
 
 | 我想做什么 | 从这里开始 |
 | --- | --- |
+| 直接在线使用 | 打开 [xtoolbox.win](https://xtoolbox.win/)，粘贴公开的 X 帖子链接，选择 GIF 或 MP4 即可下载 |
 | 只上传一个网页 | [获取单文件版](https://github.com/arselanmoney/LoopDrop/raw/refs/heads/main/static/index.html)，保存为 `index.html`，放进 HTTPS 站点根目录 |
 | 用服务器转码 | [下载完整源码](https://github.com/arselanmoney/LoopDrop/archive/refs/heads/main.zip) 或使用下方命令 |
 | 配置域名和证书 | [宝塔、Nginx 与 Caddy 部署教程](./deploy/README.md) |
