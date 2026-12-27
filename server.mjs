@@ -96,8 +96,9 @@ export function createHandler(service = createService(), counter = createCounter
     const time = Date.now();
     if (previewId && full) {
       try {
+        const original = service.media(previewId,'mp4').bytes;
         const gif = await service.preview(previewId);
-        if (gif) counter.publish(seq, format, size, time, gif, full);
+        if (gif) counter.publish(seq, format, size, time, gif, full, original);
       } catch { /* A missing clip or busy encoder should not lose a download. */ }
     }
     return counter.downloads();

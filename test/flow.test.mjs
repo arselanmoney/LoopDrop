@@ -10,6 +10,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { createService } from '../lib/service.mjs';
 import { createHandler } from '../server.mjs';
 import { createCounter } from '../lib/visits.mjs';
+import { groupLegacy } from '../lib/group-legacy.mjs';
 import { adminAccess } from '../lib/admin.mjs';
 import { createTrafficGuard } from '../lib/traffic.mjs';
 import { AppError } from '../lib/source.mjs';
@@ -296,6 +297,46 @@ test('ordinary saves and legacy preview consent count without publishing', async
   assert.equal((await call('/api/previews/5.gif')).status,404);
 });
 
+test('legacy GIF and MP4 merge only when a complete re-encode matches', async t => {
+  const folder = await mkdtemp(join(tmpdir(),'loopdrop-legacy-clips-'));
+  const file = join(folder,'stats.sqlite');
+  const counter = createCounter(file);
+  t.after(async () => { counter.close(); await rm(folder,{recursive:true,force:true}); });
+  const {bytes}=await convert(mp4,await probe(mp4),false);
+  const thumb=Buffer.of(1);
+  counter.publish(1,'gif',1,1,thumb,Buffer.of(1));
+  counter.publish(2,'gif',bytes.length,2,thumb,bytes);
+  counter.publish(3,'mp4',mp4.length,3,thumb,mp4);
+  assert.equal(counter.downloads().items.length,3);
+  assert.equal(await groupLegacy(file),1);
+  assert.deepEqual(counter.downloads().items.map(r=>r.seq),[3,1]);
+  assert.equal(counter.downloads().items[0].alternate.seq,2);
+  assert.deepEqual(Buffer.from(counter.sharedFile(2)),bytes);
+  assert.equal(await groupLegacy(file),0);
+});
+
+test('ten cards retain both formats, with only the latest GIF per source across restarts',async t=>{
+  const folder=await mkdtemp(join(tmpdir(),'loopdrop-variants-'));
+  const counter=createCounter(join(folder,'stats.sqlite'));
+  t.after(async()=>{counter.close();await rm(folder,{recursive:true,force:true});});
+  const publish=(seq,format,n,source=n)=>counter.publish(seq,format,1,seq,Buffer.of(1),Buffer.of(n),Buffer.of(source));
+  for(let i=1;i<=10;i++) { publish(i,'mp4',i); publish(i+10,'gif',i); }
+  publish(22,'gif',30,2);
+  publish(21,'gif',31,2);
+  counter.close();
+  const cards=counter.downloads().items;
+  assert.equal(cards.length,10);
+  assert.equal(cards[0].seq,22);
+  assert.equal(cards[0].alternate.seq,2);
+  assert.equal(counter.sharedFile(21),undefined);
+  assert.equal(counter.sharedFile(12),undefined);
+  assert.equal(counter.sharedFile(1)[0],1);
+  publish(23,'gif',45);
+  assert.equal(counter.sharedFile(1),undefined);
+  assert.equal(counter.sharedFile(11),undefined);
+  assert.equal(counter.downloads().items.length,10);
+});
+
 test('gallery saves only share the selected file, count once and expire with the preview', async t => {
   const folder = await mkdtemp(join(tmpdir(), 'loopdrop-shared-'));
   const counter = createCounter(join(folder, 'stats.sqlite'));
@@ -335,6 +376,10 @@ test('gallery saves only share the selected file, count once and expire with the
   await call(clip.path+'?download=1&preview=1&shareFull=1',null,{'sec-fetch-site':'same-origin'});
   await new Promise(resolve => setImmediate(resolve));
   const video = await call('/api/shared/3.mp4');
+  const grouped = (await call('/api/downloads')).json;
+  assert.equal(grouped.items.length,1);
+  assert.equal(grouped.items[0].seq,3);
+  assert.deepEqual(grouped.items[0].alternate,{seq:1,format:'gif',size:gif.size});
   assert.equal(video.headers['Content-Type'],'video/mp4');
   assert.deepEqual(Buffer.from(video.data),mp4);
   assert.equal(counter.downloads().total,4);

@@ -1,4 +1,4 @@
-import { languages, isLanguage, chooseLanguage, translate, localFormats } from './i18n.js?v=9';
+import { languages, isLanguage, chooseLanguage, translate, localFormats } from './i18n.js?v=10';
 const $ = id => document.getElementById(id);
 const on = (id, handler) => $(id).addEventListener('click', handler);
 const store = {
@@ -627,7 +627,7 @@ function setGalleryOpen(open) {
 setGalleryOpen(!reducedMotion.matches);
 on('activityToggle', () => setGalleryOpen($('recentDownloads').hidden));
 
-function galleryLink(item) {
+function galleryLink(item, compact = false) {
   const a = document.createElement('a');
   const ext = item.format;
   const caption = t('saveFull', {format:ext.toUpperCase()});
@@ -635,7 +635,8 @@ function galleryLink(item) {
   a.href = '/api/shared/' + item.seq + '.' + ext;
   a.download = 'LoopDrop-' + item.seq + '.' + ext;
   a.title = caption + ' · ' + mb(item.size);
-  a.append(download.querySelector('.icon.download').cloneNode(true), caption);
+  a.setAttribute('aria-label', a.title);
+  a.append(download.querySelector('.icon.download').cloneNode(true), compact ? ext.toUpperCase() : caption);
   a.addEventListener('click', () => setTimeout(refreshDownloads, 1500));
   return a;
 }
@@ -657,13 +658,23 @@ function renderDownloads() {
     img.src = '/api/previews/' + item.seq + '.gif';
     const badge = document.createElement('bdi');
     badge.className = 'file-type ' + item.format;
-    badge.textContent = item.format.toUpperCase();
-    const size = document.createElement('bdi');
-    size.textContent = mb(item.size);
+    const files = item.alternate ? [item, item.alternate] : [item];
+    badge.textContent = files.map(file => file.format.toUpperCase()).join(' + ');
+    const sizes = document.createElement('div');
+    const links = document.createElement('div');
+    sizes.className = 'file-sizes';
+    links.className = 'file-links';
+    for (const file of files) {
+      const size = document.createElement('bdi');
+      size.textContent = mb(file.size);
+      size.title = file.format.toUpperCase() + ' · ' + size.textContent;
+      sizes.append(size);
+      links.append(galleryLink(file, files.length > 1));
+    }
     const time = document.createElement('time');
     time.dateTime = new Date(item.time).toISOString();
     time.textContent = date.format(item.time);
-    row.append(img, badge, size, time, galleryLink(item));
+    row.append(img, badge, sizes, time, links);
     return row;
   });
   $('recentDownloads').replaceChildren(...rows);
@@ -683,7 +694,7 @@ async function refreshDownloads(event) {
     const data = await response.json();
     data.items = data.items.filter(item => item.shared);
     if (activity && (data.total < activity.total || (data.total === activity.total &&
-        data.items.map(x => x.seq).join() === activity.items.map(x => x.seq).join()))) return;
+        JSON.stringify(data.items) === JSON.stringify(activity.items)))) return;
     activity = data;
     renderDownloads();
   } catch { /* A statistics failure must not block saving a file. */ }
