@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f7faff">
+  <meta name="description" content="粘贴公开的 X 或 Twitter 帖子链接，预览并保存循环 GIF 动图或原始 MP4 视频。">
+  <title>LoopDrop · X 动图下载器</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" as="image" href="/folder.webp">
+  <link rel="stylesheet" href="/app.css">
+  <link rel="modulepreload" href="/i18n.js">
+  <link rel="modulepreload" href="/languages.js">
+  <script type="module" src="/app.js" blocking="render"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <defs>
+      <symbol id="i-world" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M2.6 12h18.8M12 2.6C6.8 7.6 6.8 16.4 12 21.4M12 2.6C17.2 7.6 17.2 16.4 12 21.4"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10" stroke-width="2.4"/></symbol>
+      <symbol viewBox="0 0 24 24" id="i-link"><path d="M10 13a5 5 0 0 0 7.55.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.7M14 11a5 5 0 0 0-7.55-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.7"/></symbol>
+      <symbol viewBox="0 0 24 24" id="i-paste"><rect x="8" y="2" width="8" height="5" rx="1.5"/><path d="M8 4.5H6A2 2 0 0 0 4 6.5V20c0 1 .9 2 2 2h12a2 2 0 0 0 2-2V6.5a2 2 0 0 0-2-2h-2M9 12h6m-6 4h4"/></symbol>
+      <symbol viewBox="0 0 24 24" id="i-scan"><path d="M8 3H6a3 3 0 0 0-3 3v2m13-5h2a3 3 0 0 1 3 3v2M3 16v2a3 3 0 0 0 3 3h2m13-5v2a3 3 0 0 1-3 3h-2M4 12h16"/></symbol>
+      <symbol viewBox="0 0 24 24" id="i-history"><path d="M3 11a9 9 0 1 1 2.6 7.5M3 5v6h5.5M12 7v5l3.5 2"/></symbol>
+      <symbol viewBox="0 0 24 24" id="i-moon"><path d="M20.9 13.4a9.05 9.05 0 1 1-10.3-10.3 7.5 7.5 0 0 0 10.3 10.3Z"/></symbol>
+      <symbol viewBox="0 0 24 24" id="i-sun"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+      <symbol viewBox="0 0 24 24" id="i-help"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.2a2.85 2.85 0 1 1 4.6 2.23c-1.28.92-1.8 1.2-1.8 2.47m0 3.1h.01"/></symbol>
+      <symbol viewBox="0 0 24 24" id="i-close"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+      <symbol viewBox="0 0 24 24" id="i-download"><path d="M12 3v12m-5-5 5 5 5-5M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/></symbol>
+      <symbol viewBox="0 0 24 24" id="i-share"><path d="M12 15V2m0 0 4.5 4.5M12 2 7.5 6.5M7 10H5.5A1.5 1.5 0 0 0 4 11.5V20a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.5a1.5 1.5 0 0 0-1.5-1.5H17"/></symbol>
+      <symbol viewBox="0 0 24 24" id="i-play"><path d="M8 5c0-.8.7-1.2 1.4-.8l10.2 7c.6.4.6 1.2 0 1.6l-10.2 7c-.7.4-1.4 0-1.4-.8Z" fill="currentColor"/></symbol>
+      <symbol viewBox="0 0 24 24" id="i-pause"><path d="M8.5 5v14m7-14v14" stroke-width="4"/></symbol>
+      <symbol viewBox="0 0 24 24" id="i-spinner"><path d="M21 12a9 9 0 1 1-9-9"/></symbol>
+      <symbol viewBox="0 0 24 24" id="i-shield"><path d="m12 2 8 3v6c0 5.3-3.5 8.8-8 11-4.5-2.2-8-5.7-8-11V5Z"/><path d="m8.8 11.8 2.2 2.3 4.6-4.6"/></symbol>
+      <symbol viewBox="0 0 24 24" id="i-lock"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+      <symbol viewBox="0 0 24 24" id="i-spark"><path d="M10 4c1.1 5.8 2 6.8 8 8-6 1.2-6.9 2.2-8 8-1.1-5.8-2-6.8-8-8 6-1.2 6.9-2.2 8-8Zm9-2v5m-2.5-2.5h5M19 17v4m-2-2h4"/></symbol>
+      <symbol viewBox="0 0 24 24" id="i-external"><path d="M13 4h7v7m0-7L10 14M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></symbol>
+      <symbol viewBox="0 0 24 24" id="i-trash"><path d="M3 6h18M9 6V3h6v3M5 6l1 14a2 2 0 0 0 2 1.5h8a2 2 0 0 0 2-1.5l1-14m-9 5v6m4-6v6"/></symbol>
+      <symbol viewBox="0 0 24 24" id="i-error"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v6m0 4v.05"/></symbol>
+      <symbol viewBox="0 0 24 24" id="i-video"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="m10 9 5 3-5 3Z" fill="currentColor"/></symbol>
+      <symbol viewBox="0 0 24 24" id="i-gift"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m7 12 3 3 7-7"/></symbol>
+    </defs>
+  </svg>
+  <div class="ambience" aria-hidden="true"></div>
+  <header>
+    <a dir="ltr" class="brand" href="/" aria-label="LoopDrop 首页"><img width="40" height="40" src="/logo.svg" alt="">LoopDrop</a>
+    <nav aria-label="工具">
+      <button data-open="history" aria-label="历史记录" title="历史记录"><svg class="icon history" aria-hidden="true"><use href="#i-history"/></svg><span>历史记录</span></button>
+      <button data-open="help" aria-label="使用帮助" title="使用帮助"><svg class="icon help" aria-hidden="true"><use href="#i-help"/></svg><span>使用帮助</span></button>
+      <button id="language" data-open="languages" aria-haspopup="dialog" aria-controls="languages" aria-label="语言" title="语言">
+        <svg class="icon world" aria-hidden="true"><use href="#i-world"/></svg><span id="languageName" dir="auto"></span>
+      </button>
+      <span class="divider"></span>
+      <button id="theme" aria-label="切换深色模式" title="切换深色模式"><svg class="icon moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="icon sun" aria-hidden="true"><use href="#i-sun"/></svg></button>
+    </nav>
+  </header>
+  <main>
+    <section class="workspace" aria-labelledby="title">
+      <div class="intro">
+        <div class="art" aria-hidden="true">
+          <div class="folder"><img src="/folder.webp" alt="" fetchpriority="high" width="1536" height="1024"></div>
+        </div>
+        <h1 id="title" aria-label="X 动图下载器"><svg class="x" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.64 7.584H.47l8.6-9.83L0 1.154h7.594l5.243 6.932zm-1.29 19.49h2.04L6.486 3.24H4.298z"/></svg>动图下载器</h1>
+        <p class="subtitle">粘贴 X（Twitter）帖子链接，保存为 GIF 动图或 MP4 视频</p>
+      </div>
+      <form id="form" autocomplete="off" novalidate>
+        <div class="field">
+          <svg class="icon link" aria-hidden="true"><use href="#i-link"/></svg>
+          <input dir="auto" id="url" name="url" inputmode="url" enterkeyhint="go" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" maxlength="4096" aria-label="X 帖子链接" placeholder="在这里粘贴帖子链接…" aria-describedby="problem">
+          <button id="clear" type="button" class="icon-button" hidden title="清空链接" aria-label="清空链接"><svg class="icon close" aria-hidden="true"><use href="#i-close"/></svg></button>
+          <button id="paste" type="button" class="paste"><svg class="icon clipboard" aria-hidden="true"><use href="#i-paste"/></svg>粘贴</button>
+        </div>
+        <button id="submit" type="submit" class="primary" aria-label="解析链接" title="解析链接"><svg class="icon scan" aria-hidden="true"><use href="#i-scan"/></svg><svg class="icon spinner" aria-hidden="true"><use href="#i-spinner"/></svg><span>解析链接</span></button>
+      </form>
+      <div class="feedback" aria-live="polite">
+        <p id="problem" hidden><svg class="icon error" aria-hidden="true"><use href="#i-error"/></svg><span></span></p>
+        <p id="process" hidden>正在读取原始视频…</p>
+        <div id="example"><span>没有链接？</span><button type="button" id="sample"><svg class="icon spark" aria-hidden="true"><use href="#i-spark"/></svg>试试示例</button></div>
+      </div>
+      <article id="result" hidden aria-label="解析结果">
+        <div class="player">
+          <video id="video" loop muted playsinline preload="auto" aria-label="原视频预览"></video>
+          <img id="gif" hidden alt="循环 GIF 预览">
+          <button id="toggle" type="button" aria-label="暂停预览"><svg class="icon pause" aria-hidden="true"><use href="#i-pause"/></svg><svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg></button>
+          <span id="formatLabel">MP4</span>
+        </div>
+        <div class="actions">
+          <div class="result-heading">
+            <h2 id="resultTitle">动图预览</h2>
+            <a id="source" dir="auto" rel="noopener noreferrer" target="_blank"><span></span><svg class="icon external" aria-hidden="true"><use href="#i-external"/></svg></a>
+          </div>
+          <div id="switcher" role="group" aria-label="选择帖子中的视频" hidden></div>
+          <p id="specs"></p>
+          <div class="formats" role="group" aria-label="保存格式">
+            <button id="asGif" aria-pressed="true">GIF 动图</button>
+            <button id="asVideo" aria-pressed="false">MP4 原片</button>
+          </div>
+          <div id="preferences">
+            <label id="smallLabel"><input id="small" type="checkbox">小体积</label>
+            <span id="size" role="status"></span>
+          </div>
+          <div class="save-row">
+            <a id="download" class="primary" download><svg class="icon download" aria-hidden="true"><use href="#i-download"/></svg><svg class="icon spinner" aria-hidden="true"><use href="#i-spinner"/></svg><span>下载 GIF</span></a>
+            <button id="share" class="secondary" title="分享或保存到相册" hidden><svg class="icon share" aria-hidden="true"><use href="#i-share"/></svg><span>分享</span></button>
+          </div>
+          <p id="tip" aria-live="polite"></p>
+          <button id="retry" hidden>重新生成</button>
+        </div>
+      </article>
+      <noscript>请启用 JavaScript。Please enable JavaScript.</noscript>
+    </section>
+  </main>
+  <footer>
+    <span dir="ltr">© 2026 LoopDrop</span>
+    <button data-open="privacy"><svg class="icon shield" aria-hidden="true"><use href="#i-shield"/></svg>隐私说明</button>
+  </footer>
+  <dialog id="languages" aria-labelledby="languageTitle">
+    <div class="dialog-top">
+      <h2 id="languageTitle">语言</h2>
+      <button class="icon-button" data-close aria-label="关闭"><svg class="icon close" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div id="languageList"></div>
+  </dialog>
+  <dialog id="history" aria-labelledby="historyTitle">
+    <div class="dialog-top"><h2 id="historyTitle">历史记录</h2><button class="icon-button" data-close aria-label="关闭"><svg class="icon close" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <p class="note">仅在此浏览器保存最近 12 条帖子链接。点击可重新解析。</p>
+    <div id="historyList"></div>
+    <button id="erase" hidden><svg class="icon trash" aria-hidden="true"><use href="#i-trash"/></svg>清空记录</button>
+    <label class="history-setting"><input id="remember" type="checkbox">在此设备记录解析历史</label>
+  </dialog>
+  <dialog id="help" aria-labelledby="helpTitle">
+    <div class="dialog-top"><h2 id="helpTitle">使用帮助</h2><button class="icon-button" data-close aria-label="关闭"><svg class="icon close" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <h3>怎么复制链接？</h3>
+    <p>在 X 的公开帖子中点分享，选择「复制链接」。回到这里粘贴并点「解析链接」。也可以直接粘贴 video.twimg.com 的 MP4 地址。</p>
+    <h3>怎么保存到手机相册？</h3>
+    <p>选好格式，等待文件准备完成。在支持文件分享的浏览器中，点「分享」并选择「存储图像」或「存储视频」。也可以长按 GIF 或下载到「文件」后再分享。</p>
+    <h3>GIF 和 MP4 有什么区别？</h3>
+    <p>GIF 无声循环，适合做表情包。勾选「小体积」可降低分辨率和帧率。MP4 保留选中视频的原始文件和声音，通常更省空间。</p>
+    <h3>哪些内容无法解析？</h3>
+    <p>仅支持可公开访问、含原生动图或视频的帖子。单个 MP4 最大 32 MB，转 GIF 限 30 秒以内的常规视频，输出最大 24 MB。遇到上游限流请稍后重试。</p>
+  </dialog>
+  <dialog id="privacy" aria-labelledby="privacyTitle">
+    <div class="dialog-top"><h2 id="privacyTitle">隐私说明</h2><button class="icon-button" data-close aria-label="关闭"><svg class="icon close" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <h3>链接如何处理？</h3>
+    <p id="privacyLinks">仅当你点「粘贴」时请求读取剪贴板。提交后，服务器提取帖子编号，通过 FxTwitter 或 X 的公开嵌入服务查询媒体，再从 X 的媒体服务器获取视频。帖子分享参数不会传给解析服务。若服务器无法连接，浏览器会尝试直接访问相同的公开服务，此时这些服务可见你的 IP 地址。</p>
+    <h3>保存在哪里？</h3>
+    <p id="privacyFiles">转码用的临时文件在处理后删除，媒体在服务器内存中缓存约 10 分钟。历史记录只存在当前浏览器，可随时关闭或清空。直接粘贴的 MP4 链接不记入历史。</p>
+    <h3>使用范围</h3>
+    <p>请仅保存你拥有或获准使用的内容，尊重原作者权益。LoopDrop 是独立工具，与 X 官方无关联。</p>
+  </dialog>
+</body>
+</html>
