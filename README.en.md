@@ -93,8 +93,8 @@ For local development, install Node.js 22.14+ and FFmpeg with FFprobe. Run `node
 ### Limits and privacy
 
 - The homepage counts each public IP address once across all visits. The visitor table stores only keyed digests of IP addresses. People sharing a network may count as one, and changing networks can increase the count.
-- The server counts GIF and MP4 downloads together. The homepage shows the last 10 public previews as silent loops of up to 3 seconds, with format, size and time. Previews are enabled by default for public posts and the sample. Uncheck the option before downloading to keep yours off the homepage. Direct MP4 links and browser-only conversions stay out of the gallery.
-- Anyone can save a preview GIF from the gallery. To share the exact GIF or MP4 you download, check the separate full-file option for that download. It is off by default. Links expire when the entry leaves the latest 10. Only share files you have permission to publish.
+- The server counts GIF and MP4 downloads together. The homepage lists the last 10 files people chose to share. Click a thumbnail or the save button to download the same full GIF or MP4 the person saved. Links expire when entries leave the list.
+- To share a file from a public post or the sample, select public sharing before downloading. Sharing is off by default and resets after each download. If you choose **Smaller file**, others get that complete smaller GIF. Direct MP4 links and browser-only conversions stay out of the gallery. Only share files you have permission to publish.
 - The static build converts on your device and requires direct browser access to upstream services. The server build uses FFmpeg and can fall back to your browser when the server cannot reach the upstream service.
 - Only public posts with native videos or animations are supported. MP4 input is capped at 32 MiB. GIF conversion is limited to 30 seconds and 24 MiB of output. Availability depends on upstream APIs, cross-origin policies and device capabilities.
 - The browser keeps up to 12 recent post links. You can disable or clear history. Server-side media is held in memory for about 10 minutes.

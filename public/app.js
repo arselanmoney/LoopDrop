@@ -1,4 +1,4 @@
-import { languages, isLanguage, chooseLanguage, translate, localFormats } from './i18n.js?v=6';
+import { languages, isLanguage, chooseLanguage, translate, localFormats } from './i18n.js?v=7';
 const $ = id => document.getElementById(id);
 const on = (id, handler) => $(id).addEventListener('click', handler);
 const store = {
@@ -116,8 +116,7 @@ function setLanguage(pref) {
     $(id).querySelectorAll('h3,p').forEach((node,i) => { node.textContent=t(keys[i]); });
   }
   $('privacyFiles').append(' ' + t('historyPrivacy'));
-  if (!staticMode) $('privacyFiles').append(' ' + t('visitPrivacy') + ' ' + t('previewPrivacy') + ' ' + t('fullPrivacy'));
-  $('publishLabel').querySelector('span').textContent = t('publish');
+  if (!staticMode) $('privacyFiles').append(' ' + t('visitPrivacy') + ' ' + t('fullPrivacy'));
   theme(root.dataset.theme === 'dark');
   refreshLabels();
 }
@@ -194,7 +193,7 @@ download.addEventListener('click', event => {
     return;
   }
   const kind = format === 'gif' && $('small').checked ? 'small' : format;
-  refreshDownloads({ id: current.id, kind, size: status.file.info.size, publish: canPublish(), shareFull });
+  refreshDownloads({ id: current.id, kind, size: status.file.info.size, publish: shareFull, shareFull });
 });
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let current = null;
@@ -309,26 +308,17 @@ function message(text, error = false) {
   status.tip = text;
   refreshLabels();
 }
-function canPublish() {
-  return !$('publishLabel').hidden && $('publish').checked;
-}
 function canShareFull() {
-  return canPublish() && !$('fullLabel').hidden && $('shareFull').checked;
+  return !$('fullLabel').hidden && $('shareFull').checked;
 }
 function setDownloadLink(file) {
   download.href = file.blobUrl || file.info.path + '?download=1' +
-    (canPublish() ? '&preview=1' : '') + (canShareFull() ? '&shareFull=1' : '');
+    (canShareFull() ? '&preview=1&shareFull=1' : '');
 }
 function resetFullChoice() {
   $('shareFull').checked = false;
-  $('fullLabel').hidden = !canPublish();
   if (status.file) setDownloadLink(status.file);
 }
-$('publish').checked = store.get('publish', 'on') === 'on';
-$('publish').addEventListener('change', () => {
-  store.set('publish', $('publish').checked ? 'on' : 'off');
-  resetFullChoice();
-});
 $('shareFull').addEventListener('change', () => {
   if (status.file) setDownloadLink(status.file);
 });
@@ -441,7 +431,7 @@ on('share', async () => {
 
 function render(info) {
   current = info;
-  $('publishLabel').hidden = staticMode || info.browser || !(info.sample || info.url?.startsWith('https://x.com/'));
+  $('fullLabel').hidden = staticMode || info.browser || !(info.sample || info.url?.startsWith('https://x.com/'));
   document.body.classList.add('has-result');
   $('result').hidden = false;
   $('example').hidden = true;
@@ -613,14 +603,14 @@ function setGalleryOpen(open) {
 setGalleryOpen(!reducedMotion.matches);
 on('activityToggle', () => setGalleryOpen($('recentDownloads').hidden));
 
-function galleryLink(item, full) {
+function galleryLink(item) {
   const a = document.createElement('a');
-  const ext = full ? item.format : 'gif';
-  const caption = full ? t('saveFull', {format:ext.toUpperCase()}) : t('savePreview');
-  a.className = full ? 'save-full' : 'save-preview';
-  a.href = full ? '/api/shared/' + item.seq + '.' + ext : '/api/previews/' + item.seq + '.gif?download=1';
-  a.download = 'LoopDrop-' + item.seq + (full ? '' : '-preview') + '.' + ext;
-  a.title = caption + ' · ' + mb(full ? item.size : item.previewSize);
+  const ext = item.format;
+  const caption = t('saveFull', {format:ext.toUpperCase()});
+  a.className = 'save-full';
+  a.href = '/api/shared/' + item.seq + '.' + ext;
+  a.download = 'LoopDrop-' + item.seq + '.' + ext;
+  a.title = caption + ' · ' + mb(item.size);
   a.append(download.querySelector('.icon.download').cloneNode(true), caption);
   a.addEventListener('click', () => setTimeout(refreshDownloads, 1500));
   return a;
@@ -649,9 +639,7 @@ function renderDownloads() {
     const time = document.createElement('time');
     time.dateTime = new Date(item.time).toISOString();
     time.textContent = date.format(item.time);
-    row.append(img, badge, size, time);
-    if (item.shared) row.append(galleryLink(item, true));
-    row.append(galleryLink(item, false));
+    row.append(img, badge, size, time, galleryLink(item));
     return row;
   });
   $('recentDownloads').replaceChildren(...rows);
@@ -669,6 +657,7 @@ async function refreshDownloads(event) {
     const response = await fetch('/api/downloads', options);
     if (!response.ok) return;
     const data = await response.json();
+    data.items = data.items.filter(item => item.shared);
     if (activity && (data.total < activity.total || (data.total === activity.total &&
         data.items.map(x => x.seq).join() === activity.items.map(x => x.seq).join()))) return;
     activity = data;

@@ -86,7 +86,7 @@ export function createHandler(service = createService(), counter = createCounter
   async function downloaded(format, size, previewId, full) {
     const seq = counter.recordDownload();
     const time = Date.now();
-    if (previewId) {
+    if (previewId && full) {
       try {
         const gif = await service.preview(previewId);
         if (gif) counter.publish(seq, format, size, time, gif, full);
@@ -118,14 +118,14 @@ export function createHandler(service = createService(), counter = createCounter
       if ((preview || shared) && ['GET','HEAD'].includes(req.method)) {
         const seq = Number((shared || preview)[1]);
         const format = shared ? shared[2] : 'gif';
-        const attachment = !!shared || url.searchParams.get('download') === '1';
-        guard.limit(net, attachment ? 'downloads' : 'previews', attachment ? 30 : 180);
+        guard.limit(net, shared ? 'downloads' : 'previews', shared ? 30 : 180);
+        if (preview && url.searchParams.get('download') === '1') throw new AppError(404, 'notFound');
         const gif = preview && counter.preview(seq);
         const size = shared ? counter.sharedSize(seq, format) : gif?.byteLength;
         if (!size) throw new AppError(404, 'notFound');
         const type = format === 'gif' ? 'image/gif' : 'video/mp4';
-        const headers = attachment ? {
-          'Content-Disposition': 'attachment; filename="LoopDrop-' + seq + (shared ? '' : '-preview') + '.' + format + '"'
+        const headers = shared ? {
+          'Content-Disposition': 'attachment; filename="LoopDrop-' + seq + '.' + format + '"'
         } : {};
         if (req.method === 'HEAD') return send(200,type,'',{ ...headers, 'Content-Length':size });
         // Check limits before loading large files. Release the budget on disconnect, too.
@@ -139,11 +139,11 @@ export function createHandler(service = createService(), counter = createCounter
           const release = () => { if (!released) sharedInFlight -= size; released = true; };
           res.once('finish', release);
           res.once('close', release);
+          res.once('finish', () => {
+            // Saving from the gallery must not republish or reorder a post.
+            try { counter.recordDownload(); } catch { /* file already sent */ }
+          });
         }
-        if (attachment) res.once('finish', () => {
-          // Saving from the gallery must not republish or reorder a post.
-          try { counter.recordDownload(); } catch { /* file already sent */ }
-        });
         return send(200, type, bytes, headers);
       }
       if (path === '/api/downloads' && req.method === 'GET') {

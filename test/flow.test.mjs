@@ -110,7 +110,7 @@ test('download total survives trimming, concurrent arrivals, opt-out and reopen'
   assert.equal(counter.record('192.0.2.1'), 1);
   assert.deepEqual(counter.downloads(), {total:0, items:[]});
   const ids = Array.from({length:12}, () => counter.recordDownload());
-  for (const seq of ids.reverse()) counter.publish(seq, seq%2 ? 'gif':'mp4', 120, Date.now(), Buffer.of(seq));
+  for (const seq of ids.reverse()) counter.publish(seq, seq%2 ? 'gif':'mp4', 120, Date.now(), Buffer.of(seq), Buffer.alloc(120));
   counter.recordDownload();
   counter.close();
   assert.equal(counter.record('192.0.2.2'), 2);
@@ -120,7 +120,24 @@ test('download total survives trimming, concurrent arrivals, opt-out and reopen'
   assert.equal(counter.preview(3)[0], 3);
 });
 
-test('downloads distinguish explicit saves from previews and only publish verified animations', async t => {
+test('legacy preview-only rows stay out of the gallery and cannot be retrieved', async t => {
+  const folder = await mkdtemp(join(tmpdir(), 'loopdrop-legacy-'));
+  const path = join(folder,'stats.sqlite');
+  const counter = createCounter(path);
+  t.after(async () => { counter.close(); await rm(folder, {recursive:true, force:true}); });
+  counter.recordDownload();
+  counter.close();
+  const db = new DatabaseSync(path);
+  db.exec("INSERT INTO download_previews VALUES (1,'gif',120,1,X'01')");
+  db.close();
+  assert.deepEqual(counter.downloads(), {total:1, items:[]});
+  assert.equal(counter.preview(1), undefined);
+  assert.equal(counter.sharedFile(1), undefined);
+  assert.throws(() => counter.publish(2,'gif',120,2,Buffer.of(2)), RangeError);
+  assert.throws(() => counter.publish(2,'gif',120,2,Buffer.of(2),Buffer.alloc(119)), RangeError);
+});
+
+test('ordinary saves and legacy preview consent count without publishing', async t => {
   const folder = await mkdtemp(join(tmpdir(), 'loopdrop-gallery-'));
   const counter = createCounter(join(folder, 'stats.sqlite'));
   const service = createService({request: async () => new Response(mp4)});
@@ -141,25 +158,20 @@ test('downloads distinguish explicit saves from previews and only publish verifi
   assert.equal((await call(stats)).json.total,0);
   const result = (await call(stats,event)).json;
   assert.equal(result.total,1);
-  assert.equal(result.items[0].format,'gif');
-  assert.deepEqual(Object.keys(result.items[0]).sort(),['format','previewSize','seq','shared','size','time']);
-  assert.equal(result.items[0].shared,0);
+  assert.deepEqual(result.items,[]);
   assert.equal((await call('/api/shared/1.gif')).status,404);
   assert.equal((await call('/api/shared/1.mp4')).status,404);
-  const image = await call('/api/previews/1.gif');
-  assert.equal(image.headers['Content-Type'],'image/gif');
-  const info = await inspect(Buffer.from(image.data),24);
-  assert.ok(info.width <= 224 && Number(info.duration) <= 3.1);
+  assert.equal((await call('/api/previews/1.gif')).status,404);
   await call(clip.path+'?download=1&preview=1',null,{'sec-fetch-site':'same-origin'});
   await new Promise(resolve => setImmediate(resolve));
-  assert.deepEqual(counter.downloads().items.map(i=>i.format),['mp4','gif']);
+  assert.deepEqual(counter.downloads().items,[]);
   await call(stats,{...event,publish:false});
   assert.equal((await call(stats,{kind:'mp4',size:200})).status,410);
   const direct = (await call('/api/resolve',{url:address})).json;
   await call(direct.path);
   await call(stats,{id:direct.id,kind:'mp4',size:direct.size,publish:true,shareFull:true});
   assert.equal(counter.downloads().total,4);
-  assert.equal(counter.downloads().items.length,2);
+  assert.equal(counter.downloads().items.length,0);
   assert.equal((await call('/api/previews/5.gif')).status,404);
 });
 
@@ -183,7 +195,11 @@ test('gallery saves only share the selected file, count once and expire with the
   const save = '/api/shared/1.gif';
   const preview = '/api/previews/1.gif';
   const image = await call(preview);
-  assert.equal(image.data.length,result.items[0].previewSize);
+  assert.deepEqual(Object.keys(result.items[0]).sort(),['format','seq','shared','size','time']);
+  assert.equal(image.headers['Content-Type'],'image/gif');
+  assert.equal(image.headers['Content-Disposition'],undefined);
+  const info = await inspect(Buffer.from(image.data),24);
+  assert.ok(info.width <= 224 && Number(info.duration) <= 3.1);
   assert.equal((await call(save,null,{},'HEAD')).headers['Content-Length'],gif.size);
   assert.equal((await call(save,null,{'sec-fetch-site':'cross-site'})).status,403);
   assert.equal((await call('/api/shared/1.mp4')).status,404);
@@ -192,18 +208,16 @@ test('gallery saves only share the selected file, count once and expire with the
   assert.equal(saved.headers['Content-Type'],'image/gif');
   assert.match(saved.headers['Content-Disposition'],/attachment; filename="LoopDrop-1.gif"/);
   assert.deepEqual(Buffer.from(saved.data),original.data);
-  const savedPreview = await call(preview+'?download=1');
-  assert.deepEqual(savedPreview.data,image.data);
-  assert.match(savedPreview.headers['Content-Disposition'],/LoopDrop-1-preview.gif/);
-  assert.equal(counter.downloads().total,3);
+  assert.equal((await call(preview+'?download=1')).status,404);
+  assert.equal(counter.downloads().total,2);
   assert.deepEqual(counter.downloads().items.map(i=>i.seq),[1]);
   await call(clip.path+'?download=1&preview=1&shareFull=1',null,{'sec-fetch-site':'same-origin'});
   await new Promise(resolve => setImmediate(resolve));
-  const video = await call('/api/shared/4.mp4');
+  const video = await call('/api/shared/3.mp4');
   assert.equal(video.headers['Content-Type'],'video/mp4');
   assert.deepEqual(Buffer.from(video.data),mp4);
-  assert.equal(counter.downloads().total,5);
-  for(let i=0;i<10;i++) counter.publish(counter.recordDownload(),'gif',gif.size,Date.now(),image.data);
+  assert.equal(counter.downloads().total,4);
+  for(let i=0;i<10;i++) counter.publish(counter.recordDownload(),'gif',120,Date.now(),image.data,Buffer.alloc(120));
   assert.equal((await call(save)).status,404);
   assert.equal((await call(preview)).status,404);
   assert.equal((await call('/api/shared/4.mp4')).status,404);

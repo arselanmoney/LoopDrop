@@ -325,8 +325,8 @@ footer { gap: 8px; display: grid; grid-template-columns: 1fr auto 1fr }
 footer button { grid-column: 3; justify-self: end }
 #visits { display: inline-flex; gap: 6px; align-items: center; color: var(--muted) }
 #visitCount { font-variant-numeric: tabular-nums; font-weight: 600 }
-#publishLabel,#fullLabel { margin: -5px 2px 15px; font-size: .86rem; line-height: 1.5; color: var(--muted) }
-#publish,#shareFull { flex: none }
+#fullLabel { margin: -5px 2px 15px; font-size: .86rem; line-height: 1.5; color: var(--muted) }
+#shareFull { flex: none }
 #fullLabel:has(:checked) { color: var(--ink); font-weight: 600 }
 body:has(#activity:not([hidden])) main { padding-bottom: clamp(32px, 6vh, 60px) }
 #activity { width: min(100% - 48px, 760px); margin: 0 auto 28px; padding-top: 13px; border-top: 1px solid var(--line) }
@@ -347,7 +347,8 @@ body:has(#activity:not([hidden])) main { padding-bottom: clamp(32px, 6vh, 60px) 
 #recentDownloads time + a { margin-top: 5px }
 #recentDownloads a .icon { width: 15px; height: 15px }
 #recentDownloads a.save-full { color: #fff; background: #285eeb }
-#recentDownloads a.save-full + a { color: var(--muted); background: transparent }
+#recentDownloads a.save-full::after { content: ""; position: absolute; inset: 0; border-radius: 12px }
+#recentDownloads a.save-full:focus-visible::after { outline: 2px solid var(--blue); outline-offset: 3px }
 #recentDownloads a:hover { box-shadow: inset 0 0 0 1px currentColor }
 @media (max-width:680px) { #recentDownloads a { min-height: 42px } }
 #recentDownloads img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: contain; border-radius: 12px; background: var(--panel); margin-bottom: 3px }
@@ -537,7 +538,6 @@ SOFTWARE.
             <label id="smallLabel"><input id="small" type="checkbox">小体积</label>
             <span id="size" role="status"></span>
           </div>
-          <label id="publishLabel" hidden><input id="publish" type="checkbox" checked><span></span></label>
           <label id="fullLabel" hidden><input id="shareFull" type="checkbox" autocomplete="off"><span></span></label>
           <div class="save-row">
             <a id="download" class="primary" download><svg class="icon download" aria-hidden="true"><use href="#i-download"/></svg><svg class="icon spinner" aria-hidden="true"><use href="#i-spinner"/></svg><span>下载 GIF</span></a>
@@ -1101,15 +1101,12 @@ const languages = {
 
 const translations = {
   "zh-CN": {
-    "savePreview": "保存预览 GIF",
     "saveFull": "保存完整 {format}",
-    "allowFull": "允许他人保存这次下载的完整 {format}",
-    "fullPrivacy": "任何人都能保存公开预览。仅当你另外勾选分享完整文件时，其他人才能保存这份完整文件。记录移出最近 10 条后，下载链接失效。",
+    "allowFull": "公开分享本次下载的完整 {format}，允许他人保存",
+    "fullPrivacy": "勾选公开分享后，任何人都能保存你这次下载的完整文件。首页显示动图缩略图、格式、大小和时间。文件移出最近 10 条后，分享链接失效。",
     "downloads": "累计下载次数",
     "recentDownloads": "最近 10 条下载",
-    "noDownloads": "暂无公开动图预览",
-    "publish": "在首页公开展示本次下载的动图预览",
-    "previewPrivacy": "勾选公开展示时，首页会显示最长 3 秒的无声动图、下载格式、大小和时间。仅保留最近 10 条公开预览。",
+    "noDownloads": "还没有人分享完整文件。下载时勾选「公开分享」，就能在这里分享给大家。",
     "github": "在 GitHub 上给 LoopDrop 点 Star",
     "visits": "累计独立 IP",
     "visitPrivacy": "同一公网 IP 只计一次。访客统计表只保存带密钥的 IP 摘要。",
@@ -1202,15 +1199,12 @@ const translations = {
     "tools": "服务器缺少 FFmpeg 或 FFprobe，请联系站点管理员。"
   },
   "zh-TW": {
-    "savePreview": "儲存預覽 GIF",
     "saveFull": "儲存完整 {format}",
-    "allowFull": "允許他人儲存這次下載的完整 {format}",
-    "fullPrivacy": "任何人都可儲存公開預覽。只有另外勾選分享時才會開放完整檔案。紀錄移出最近 10 筆後，下載連結即失效。",
+    "allowFull": "公開分享本次下載的完整 {format}，允許他人儲存",
+    "fullPrivacy": "勾選公開分享後，任何人都能儲存這次下載的完整檔案。首頁顯示動圖縮圖、格式、大小和時間。檔案移出最近 10 筆後，連結失效。",
     "downloads": "累計下載次數",
     "recentDownloads": "最近 10 筆下載",
-    "noDownloads": "暫無公開動圖預覽",
-    "publish": "在首頁公開顯示這次下載的動圖預覽",
-    "previewPrivacy": "勾選公開顯示時，首頁會展示最長 3 秒的無聲動圖、格式、大小和時間。僅保留最近 10 筆公開預覽。",
+    "noDownloads": "尚無人分享完整檔案。下載時勾選「公開分享」即可分享。",
     "github": "在 GitHub 上為 LoopDrop 加星",
     "visits": "累計不重複 IP",
     "visitPrivacy": "每個公用 IP 只計一次。訪客統計表只儲存以密鑰計算的 IP 摘要。",
@@ -1303,15 +1297,12 @@ const translations = {
     "tools": "伺服器缺少 FFmpeg 或 FFprobe，請聯絡管理員。"
   },
   "en": {
-    "savePreview": "Save preview GIF",
     "saveFull": "Save full {format}",
-    "allowFull": "Let others save the full {format} from this download",
-    "fullPrivacy": "Anyone can save a public preview. The full file is available only if you explicitly share it for that download. Links expire when the entry leaves the latest 10.",
+    "allowFull": "Publicly share this full {format} so others can save it",
+    "fullPrivacy": "If you opt in, anyone can save the exact file you download. The homepage shows a thumbnail, format, size and time. The link expires when the file leaves the latest 10 shares.",
     "downloads": "Total downloads",
     "recentDownloads": "Last 10 downloads",
-    "noDownloads": "No public previews yet",
-    "publish": "Show an animated preview publicly on the homepage",
-    "previewPrivacy": "When enabled, the homepage shows a silent preview of up to 3 seconds, format, size and download time. Only the latest 10 public previews are kept.",
+    "noDownloads": "No full files shared yet. Select public sharing when you download to add one here.",
     "github": "Star LoopDrop on GitHub",
     "visits": "Unique IPs",
     "visitPrivacy": "Each public IP counts once. The visitor table stores only a keyed hash of the IP address.",
@@ -1404,15 +1395,12 @@ const translations = {
     "tools": "The server needs FFmpeg and FFprobe. Contact the site owner."
   },
   "ja": {
-    "savePreview": "プレビューGIFを保存",
     "saveFull": "完全版{format}を保存",
     "allowFull": "今回の{format}全体を他の人が保存できるようにする",
-    "fullPrivacy": "公開プレビューは誰でも保存できます。ファイル全体は個別に共有を選んだ場合のみ保存可能です。最新10件から外れるとリンクは無効になります。",
+    "fullPrivacy": "共有を選択すると、誰でもファイル全体を保存できます。トップページにサムネイル、形式、サイズ、時刻が表示され、最新10件から外れるとリンクは無効になります。",
     "downloads": "累計ダウンロード数",
     "recentDownloads": "最近のダウンロード10件",
-    "noDownloads": "公開プレビューはまだありません",
-    "publish": "ホームに動画プレビューを公開する",
-    "previewPrivacy": "有効にすると、最長3秒の無音プレビュー、形式、サイズ、ダウンロード日時を公開します。最新の10件だけを保存します。",
+    "noDownloads": "まだファイルは共有されていません。",
     "github": "GitHub で LoopDrop にスターを付ける",
     "visits": "累計ユニークIP数",
     "visitPrivacy": "同じグローバルIPは1回だけ数えます。訪問者統計にはIPの鍵付きハッシュのみを保存します。",
@@ -1505,15 +1493,12 @@ const translations = {
     "tools": "サーバーに FFmpeg または FFprobe がありません。管理者にご連絡ください。"
   },
   "ko": {
-    "savePreview": "미리보기 GIF 저장",
     "saveFull": "전체 {format} 저장",
     "allowFull": "이번 다운로드의 전체 {format} 저장 허용",
-    "fullPrivacy": "공개 미리보기는 누구나 저장할 수 있습니다. 전체 파일은 별도로 공유한 경우에만 저장할 수 있습니다. 최근 10건에서 제외되면 링크가 만료됩니다.",
+    "fullPrivacy": "공유를 선택하면 누구나 전체 파일을 저장할 수 있습니다. 홈에 미리보기, 형식, 크기와 시간이 표시되며 최근 공유 10건에서 제외되면 링크가 만료됩니다.",
     "downloads": "총 다운로드 수",
     "recentDownloads": "최근 다운로드 10건",
-    "noDownloads": "공개된 미리보기가 없습니다",
-    "publish": "홈에 움직이는 미리보기 공개",
-    "previewPrivacy": "선택하면 최대 3초의 무음 미리보기와 형식, 크기, 다운로드 시간이 홈에 공개됩니다. 최근 10건만 보관합니다.",
+    "noDownloads": "아직 공유된 파일이 없습니다.",
     "github": "GitHub에서 LoopDrop에 스타 주기",
     "visits": "누적 고유 IP 수",
     "visitPrivacy": "공인 IP당 한 번만 집계합니다. 방문자 통계에는 키로 해시한 IP 값만 저장합니다.",
@@ -1606,15 +1591,12 @@ const translations = {
     "tools": "서버에 FFmpeg 또는 FFprobe가 없습니다. 관리자에게 문의하세요."
   },
   "es": {
-    "savePreview": "Guardar vista GIF",
     "saveFull": "Guardar {format} completo",
     "allowFull": "Permitir que otros guarden el {format} completo de esta descarga",
-    "fullPrivacy": "Cualquiera puede guardar las vistas previas públicas. El archivo completo solo se comparte si lo eliges para esa descarga. Los enlaces caducan al salir de las 10 últimas.",
+    "fullPrivacy": "Si decides compartirlo, cualquiera podrá guardar el archivo completo. La portada muestra una miniatura, el formato, el tamaño y la hora. El enlace caduca cuando el archivo sale de los 10 últimos compartidos.",
     "downloads": "Descargas totales",
     "recentDownloads": "Últimas 10 descargas",
-    "noDownloads": "Aún no hay vistas previas públicas",
-    "publish": "Mostrar una vista previa animada pública en la portada",
-    "previewPrivacy": "Si activas esta opción, se publican hasta 3 segundos sin audio, el formato, el tamaño y la hora. Solo se conservan las últimas 10 vistas previas públicas.",
+    "noDownloads": "Aún no se han compartido archivos completos.",
     "github": "Dale una estrella a LoopDrop en GitHub",
     "visits": "IP únicas",
     "visitPrivacy": "Cada IP pública cuenta una vez. La tabla de visitas solo guarda un hash con clave de la IP.",
@@ -1707,15 +1689,12 @@ const translations = {
     "tools": "Falta FFmpeg o FFprobe en el servidor. Avisa al administrador."
   },
   "fr": {
-    "savePreview": "Enregistrer l’aperçu GIF",
     "saveFull": "Enregistrer le {format} complet",
     "allowFull": "Autoriser les autres à enregistrer ce {format} complet",
-    "fullPrivacy": "Tout le monde peut enregistrer les aperçus publics. Le fichier complet nécessite votre accord pour chaque téléchargement. Les liens expirent à la sortie des 10 derniers aperçus.",
+    "fullPrivacy": "Si vous activez le partage, tout le monde peut enregistrer le fichier complet. La page d’accueil affiche une miniature, le format, la taille et l’heure. Le lien expire dès que le fichier quitte les 10 derniers partages.",
     "downloads": "Total des téléchargements",
     "recentDownloads": "10 derniers téléchargements",
-    "noDownloads": "Aucun aperçu public pour le moment",
-    "publish": "Publier un aperçu animé sur la page d’accueil",
-    "previewPrivacy": "Si activé, un aperçu muet de 3 secondes maximum, le format, la taille et l’heure sont publiés. Seuls les 10 derniers aperçus publics sont conservés.",
+    "noDownloads": "Aucun fichier complet partagé pour le moment.",
     "github": "Donner une étoile à LoopDrop sur GitHub",
     "visits": "IP uniques",
     "visitPrivacy": "Chaque IP publique compte une seule fois. Seule une empreinte de l’IP calculée avec une clé est conservée dans la table des visites.",
@@ -1808,15 +1787,12 @@ const translations = {
     "tools": "FFmpeg ou FFprobe manque sur le serveur. Contactez l’administrateur."
   },
   "de": {
-    "savePreview": "GIF-Vorschau speichern",
     "saveFull": "Ganzes {format} speichern",
     "allowFull": "Anderen das Speichern der vollständigen {format}-Datei erlauben",
-    "fullPrivacy": "Öffentliche Vorschauen sind frei speicherbar. Die ganze Datei muss für jeden Download einzeln freigegeben werden. Die Links verfallen, sobald der Eintrag die letzten 10 verlässt.",
+    "fullPrivacy": "Wenn du die Freigabe aktivierst, können alle die vollständige Datei speichern. Die Startseite zeigt Vorschaubild, Format, Größe und Uhrzeit. Der Link gilt nur für die letzten 10 Freigaben.",
     "downloads": "Downloads insgesamt",
     "recentDownloads": "Letzte 10 Downloads",
-    "noDownloads": "Noch keine öffentlichen Vorschauen",
-    "publish": "Animierte Vorschau auf der Startseite veröffentlichen",
-    "previewPrivacy": "Bei Aktivierung werden bis zu 3 Sekunden ohne Ton, Format, Größe und Uhrzeit veröffentlicht. Nur die letzten 10 öffentlichen Vorschauen bleiben gespeichert.",
+    "noDownloads": "Noch keine vollständigen Dateien geteilt.",
     "github": "LoopDrop auf GitHub einen Stern geben",
     "visits": "Eindeutige IPs",
     "visitPrivacy": "Jede öffentliche IP zählt einmal. Die Besuchertabelle speichert nur einen mit einem Schlüssel erzeugten Hash der IP.",
@@ -1909,15 +1885,12 @@ const translations = {
     "tools": "FFmpeg oder FFprobe fehlt. Wende dich an den Betreiber."
   },
   "pt": {
-    "savePreview": "Salvar prévia GIF",
     "saveFull": "Salvar {format} completo",
     "allowFull": "Permitir que outras pessoas salvem o {format} completo deste download",
-    "fullPrivacy": "Qualquer pessoa pode salvar uma prévia pública. O arquivo completo exige sua autorização a cada download. Os links expiram ao sair da lista dos 10 mais recentes.",
+    "fullPrivacy": "Se optar por compartilhar, qualquer pessoa poderá salvar o arquivo completo. A página inicial mostra miniatura, formato, tamanho e hora. O link expira quando o arquivo sai dos 10 compartilhamentos mais recentes.",
     "downloads": "Total de downloads",
     "recentDownloads": "Últimos 10 downloads",
-    "noDownloads": "Ainda não há prévias públicas",
-    "publish": "Publicar uma prévia animada na página inicial",
-    "previewPrivacy": "Se ativada, a opção publica até 3 segundos sem áudio, formato, tamanho e horário. Só as 10 últimas prévias públicas são mantidas.",
+    "noDownloads": "Ainda não há arquivos completos compartilhados.",
     "github": "Dê uma estrela ao LoopDrop no GitHub",
     "visits": "IPs únicos",
     "visitPrivacy": "Cada IP público conta uma vez. A tabela de visitantes guarda apenas um hash do IP gerado com uma chave.",
@@ -2010,15 +1983,12 @@ const translations = {
     "tools": "FFmpeg ou FFprobe não está disponível. Fale com o administrador."
   },
   "it": {
-    "savePreview": "Salva anteprima GIF",
     "saveFull": "Salva {format} completo",
     "allowFull": "Consenti ad altri di salvare il {format} completo di questo download",
-    "fullPrivacy": "Chiunque può salvare le anteprime pubbliche. Il file completo si condivide solo con il tuo consenso per ogni download. I link scadono quando la voce esce dalle ultime 10.",
+    "fullPrivacy": "Se attivi la condivisione, chiunque può salvare il file completo. La pagina iniziale mostra miniatura, formato, dimensioni e ora. Il link scade quando il file esce dalle ultime 10 condivisioni.",
     "downloads": "Download totali",
     "recentDownloads": "Ultimi 10 download",
-    "noDownloads": "Nessuna anteprima pubblica",
-    "publish": "Pubblica un’anteprima animata nella pagina iniziale",
-    "previewPrivacy": "Se attivo, mostra fino a 3 secondi senza audio, formato, dimensioni e ora del download. Vengono conservate solo le ultime 10 anteprime pubbliche.",
+    "noDownloads": "Nessun file completo condiviso finora.",
     "github": "Dai una stella a LoopDrop su GitHub",
     "visits": "IP unici",
     "visitPrivacy": "Ogni IP pubblico viene contato una volta. La tabella dei visitatori salva solo un hash dell’IP calcolato con una chiave.",
@@ -2111,15 +2081,12 @@ const translations = {
     "tools": "Sul server manca FFmpeg o FFprobe. Contatta il gestore."
   },
   "nl": {
-    "savePreview": "GIF-voorbeeld opslaan",
     "saveFull": "Volledige {format} opslaan",
     "allowFull": "Anderen dit volledige {format}-bestand laten opslaan",
-    "fullPrivacy": "Iedereen kan openbare voorbeelden opslaan. Voor het hele bestand is per download toestemming nodig. Links vervallen zodra het item niet meer bij de laatste 10 staat.",
+    "fullPrivacy": "Als je delen inschakelt, kan iedereen het volledige bestand opslaan. De startpagina toont een miniatuur, formaat, grootte en tijd. De link verloopt zodra het bestand buiten de 10 laatst gedeelde bestanden valt.",
     "downloads": "Totaal gedownload",
     "recentDownloads": "Laatste 10 downloads",
-    "noDownloads": "Nog geen openbare voorbeelden",
-    "publish": "Bewegend voorbeeld op de startpagina publiceren",
-    "previewPrivacy": "Indien ingeschakeld zijn maximaal 3 seconden zonder geluid, formaat, grootte en tijdstip zichtbaar. Alleen de laatste 10 openbare voorbeelden worden bewaard.",
+    "noDownloads": "Er zijn nog geen volledige bestanden gedeeld.",
     "github": "Geef LoopDrop een ster op GitHub",
     "visits": "Unieke IP-adressen",
     "visitPrivacy": "Elk openbaar IP-adres telt één keer. De bezoekerstabel bewaart alleen een met een sleutel gemaakte hash van het IP-adres.",
@@ -2212,15 +2179,12 @@ const translations = {
     "tools": "FFmpeg of FFprobe ontbreekt op de server. Neem contact op met de beheerder."
   },
   "ru": {
-    "savePreview": "Скачать GIF-превью",
     "saveFull": "Скачать весь {format}",
     "allowFull": "Разрешить другим сохранить этот {format} целиком",
-    "fullPrivacy": "Публичное превью может сохранить любой. Полный файл доступен только с вашего отдельного согласия для каждой загрузки. Ссылки действуют, пока запись входит в последние 10.",
+    "fullPrivacy": "Если вы включите общий доступ, любой сможет сохранить файл целиком. На главной странице видны миниатюра, формат, размер и время. Ссылка действует, пока файл входит в число 10 последних публикаций.",
     "downloads": "Всего скачиваний",
     "recentDownloads": "Последние 10 скачиваний",
-    "noDownloads": "Публичных превью пока нет",
-    "publish": "Показать анимацию на главной странице для всех",
-    "previewPrivacy": "Если включено, публикуются до 3 секунд без звука, формат, размер и время скачивания. Хранятся только 10 последних публичных превью.",
+    "noDownloads": "Пока никто не поделился полным файлом.",
     "github": "Поставить звезду LoopDrop на GitHub",
     "visits": "Уникальные IP",
     "visitPrivacy": "Каждый публичный IP учитывается один раз. В таблице посетителей хранится только хеш IP-адреса, вычисленный с ключом.",
@@ -2313,15 +2277,12 @@ const translations = {
     "tools": "На сервере нет FFmpeg или FFprobe. Свяжитесь с администратором."
   },
   "tr": {
-    "savePreview": "GIF önizlemesini kaydet",
     "saveFull": "Tam {format} kaydet",
     "allowFull": "Başkaları bu {format} dosyasının tamamını kaydedebilsin",
-    "fullPrivacy": "Herkes açık önizlemeleri kaydedebilir. Tam dosya her indirmede ayrıca izin verirseniz paylaşılır. Kayıt son 10 arasından çıktığında bağlantılar geçersiz olur.",
+    "fullPrivacy": "Paylaşmayı seçerseniz herkes dosyanın tamamını kaydedebilir. Ana sayfada küçük resim, biçim, boyut ve saat görünür. Dosya son 10 paylaşımdan çıktığında bağlantı geçersiz olur.",
     "downloads": "Toplam indirme",
     "recentDownloads": "Son 10 indirme",
-    "noDownloads": "Henüz herkese açık önizleme yok",
-    "publish": "Hareketli önizlemeyi ana sayfada herkese göster",
-    "previewPrivacy": "Açıldığında en fazla 3 saniyelik sessiz önizleme, biçim, boyut ve saat yayınlanır. Yalnızca son 10 herkese açık önizleme saklanır.",
+    "noDownloads": "Henüz tam dosya paylaşılmadı.",
     "github": "GitHub’da LoopDrop’a yıldız ver",
     "visits": "Benzersiz IP sayısı",
     "visitPrivacy": "Her genel IP bir kez sayılır. Ziyaretçi tablosunda yalnızca IP adresinin anahtarlı özeti saklanır.",
@@ -2414,15 +2375,12 @@ const translations = {
     "tools": "Sunucuda FFmpeg veya FFprobe eksik. Yöneticiye bildirin."
   },
   "ar": {
-    "savePreview": "حفظ معاينة GIF",
     "saveFull": "حفظ {format} كاملًا",
     "allowFull": "السماح للآخرين بحفظ ملف {format} الكامل لهذا التنزيل",
-    "fullPrivacy": "يمكن للجميع حفظ المعاينة العامة. يتطلب الملف الكامل موافقتك في كل تنزيل. تنتهي الروابط عند خروج الملف من آخر 10 تنزيلات.",
+    "fullPrivacy": "إذا اخترت المشاركة، يمكن لأي شخص حفظ الملف كاملًا. تعرض الصفحة الرئيسية صورة مصغرة والتنسيق والحجم والوقت. تنتهي صلاحية الرابط عند خروج الملف من آخر 10 مشاركات.",
     "downloads": "إجمالي التنزيلات",
     "recentDownloads": "آخر 10 تنزيلات",
-    "noDownloads": "لا توجد معاينات عامة بعد",
-    "publish": "نشر معاينة متحركة على الصفحة الرئيسية",
-    "previewPrivacy": "عند التفعيل تُعرض معاينة صامتة لمدة تصل إلى 3 ثوانٍ مع التنسيق والحجم والوقت. لا تُحفظ إلا آخر 10 معاينات عامة.",
+    "noDownloads": "لم يشارك أحد ملفًا كاملًا بعد.",
     "github": "امنح LoopDrop نجمة على GitHub",
     "visits": "عناوين IP الفريدة",
     "visitPrivacy": "يُحتسب كل عنوان IP عام مرة واحدة. لا يحفظ جدول الزوار سوى قيمة تجزئة للعنوان محسوبة بمفتاح.",
@@ -2515,15 +2473,12 @@ const translations = {
     "tools": "يفتقد الخادم FFmpeg أو FFprobe. تواصل مع مسؤول الموقع."
   },
   "hi": {
-    "savePreview": "GIF प्रीव्यू सहेजें",
     "saveFull": "पूरा {format} सहेजें",
     "allowFull": "दूसरों को इस बार पूरी {format} फ़ाइल सहेजने दें",
-    "fullPrivacy": "सार्वजनिक प्रीव्यू कोई भी सहेज सकता है। पूरी फ़ाइल हर डाउनलोड पर अलग अनुमति से मिलती है। सूची की आखिरी 10 प्रविष्टियों से हटते ही लिंक बंद हो जाते हैं।",
+    "fullPrivacy": "अगर आप साझा करना चुनते हैं, तो कोई भी पूरी फ़ाइल सहेज सकता है। होम पेज पर थंबनेल, फ़ॉर्मैट, आकार और समय दिखते हैं। फ़ाइल के पिछली 10 साझा फ़ाइलों की सूची से हटते ही लिंक काम करना बंद कर देता है।",
     "downloads": "कुल डाउनलोड",
     "recentDownloads": "पिछले 10 डाउनलोड",
-    "noDownloads": "अभी कोई सार्वजनिक प्रीव्यू नहीं है",
-    "publish": "होमपेज पर एनिमेटेड प्रीव्यू सार्वजनिक रूप से दिखाएँ",
-    "previewPrivacy": "चुनने पर 3 सेकंड तक का मूक प्रीव्यू, फ़ॉर्मैट, आकार और समय सार्वजनिक होंगे। केवल पिछले 10 सार्वजनिक प्रीव्यू रखे जाते हैं।",
+    "noDownloads": "अभी तक कोई पूरी फ़ाइल साझा नहीं की गई है।",
     "github": "GitHub पर LoopDrop को स्टार दें",
     "visits": "अलग-अलग IP",
     "visitPrivacy": "हर सार्वजनिक IP एक बार गिना जाता है। विज़िटर तालिका में केवल कुंजी से बना IP का हैश रखा जाता है।",
@@ -2616,15 +2571,12 @@ const translations = {
     "tools": "सर्वर पर FFmpeg या FFprobe नहीं है। व्यवस्थापक से संपर्क करें।"
   },
   "id": {
-    "savePreview": "Simpan pratinjau GIF",
     "saveFull": "Simpan {format} penuh",
     "allowFull": "Izinkan orang lain menyimpan {format} lengkap dari unduhan ini",
-    "fullPrivacy": "Siapa saja bisa menyimpan pratinjau publik. Berkas lengkap perlu izin Anda setiap kali mengunduh. Tautan kedaluwarsa ketika entri keluar dari 10 terbaru.",
+    "fullPrivacy": "Jika Anda memilih untuk berbagi, siapa pun dapat menyimpan file lengkap. Beranda menampilkan gambar mini, format, ukuran, dan waktu. Tautan kedaluwarsa saat file keluar dari daftar 10 file terakhir yang dibagikan.",
     "downloads": "Total unduhan",
     "recentDownloads": "10 unduhan terbaru",
-    "noDownloads": "Belum ada pratinjau publik",
-    "publish": "Tampilkan pratinjau animasi secara publik di beranda",
-    "previewPrivacy": "Jika diaktifkan, pratinjau tanpa suara hingga 3 detik, format, ukuran, dan waktu ditampilkan. Hanya 10 pratinjau publik terbaru yang disimpan.",
+    "noDownloads": "Belum ada file lengkap yang dibagikan.",
     "github": "Beri bintang untuk LoopDrop di GitHub",
     "visits": "IP unik",
     "visitPrivacy": "Setiap IP publik dihitung sekali. Tabel pengunjung hanya menyimpan hash IP yang dibuat dengan kunci.",
@@ -2717,15 +2669,12 @@ const translations = {
     "tools": "FFmpeg atau FFprobe tidak tersedia di server. Hubungi pengelola."
   },
   "th": {
-    "savePreview": "บันทึก GIF ตัวอย่าง",
     "saveFull": "บันทึก {format} เต็ม",
     "allowFull": "อนุญาตให้ผู้อื่นบันทึกไฟล์ {format} เต็มในการดาวน์โหลดครั้งนี้",
-    "fullPrivacy": "ทุกคนบันทึกภาพตัวอย่างสาธารณะได้ การแชร์ไฟล์เต็มต้องได้รับอนุญาตแยกทุกครั้ง ลิงก์จะหมดอายุเมื่อออกจาก 10 รายการล่าสุด",
+    "fullPrivacy": "หากคุณเลือกแชร์ ทุกคนจะบันทึกไฟล์ฉบับเต็มได้ หน้าแรกจะแสดงภาพตัวอย่าง รูปแบบ ขนาด และเวลา ลิงก์จะหมดอายุเมื่อไฟล์ออกจากรายการแชร์ 10 รายการล่าสุด",
     "downloads": "ยอดดาวน์โหลดทั้งหมด",
     "recentDownloads": "10 รายการล่าสุด",
-    "noDownloads": "ยังไม่มีภาพตัวอย่างสาธารณะ",
-    "publish": "เผยแพร่ภาพเคลื่อนไหวตัวอย่างบนหน้าแรก",
-    "previewPrivacy": "เมื่อเปิดใช้ จะแสดงตัวอย่างแบบไม่มีเสียงสูงสุด 3 วินาที พร้อมรูปแบบ ขนาด และเวลา โดยเก็บเพียง 10 ตัวอย่างสาธารณะล่าสุด",
+    "noDownloads": "ยังไม่มีใครแชร์ไฟล์ฉบับเต็ม",
     "github": "ให้ดาว LoopDrop บน GitHub",
     "visits": "จำนวน IP ที่ไม่ซ้ำ",
     "visitPrivacy": "นับแต่ละ IP สาธารณะเพียงครั้งเดียว ตารางผู้เยี่ยมชมจะเก็บเฉพาะค่าแฮชของ IP ที่สร้างด้วยกุญแจลับ",
@@ -2818,15 +2767,12 @@ const translations = {
     "tools": "เซิร์ฟเวอร์ไม่มี FFmpeg หรือ FFprobe โปรดติดต่อผู้ดูแล"
   },
   "vi": {
-    "savePreview": "Lưu GIF xem trước",
     "saveFull": "Lưu {format} đầy đủ",
     "allowFull": "Cho phép người khác lưu toàn bộ {format} của lượt tải này",
-    "fullPrivacy": "Ai cũng có thể lưu bản xem trước công khai. Tệp đầy đủ cần được cho phép riêng mỗi lần tải. Liên kết hết hạn khi mục đó rời 10 lượt tải mới nhất.",
+    "fullPrivacy": "Nếu bạn chọn chia sẻ, bất kỳ ai cũng có thể lưu toàn bộ tệp. Trang chủ hiển thị hình thu nhỏ, định dạng, kích thước và thời gian. Liên kết hết hạn khi tệp không còn trong 10 lượt chia sẻ mới nhất.",
     "downloads": "Tổng lượt tải",
     "recentDownloads": "10 lượt tải gần đây",
-    "noDownloads": "Chưa có bản xem trước công khai",
-    "publish": "Công khai ảnh động xem trước trên trang chủ",
-    "previewPrivacy": "Khi bật, trang chủ hiển thị tối đa 3 giây không âm thanh, định dạng, kích thước và thời gian. Chỉ lưu 10 bản xem trước công khai gần nhất.",
+    "noDownloads": "Chưa có tệp đầy đủ nào được chia sẻ.",
     "github": "Gắn sao cho LoopDrop trên GitHub",
     "visits": "IP duy nhất",
     "visitPrivacy": "Mỗi IP công khai chỉ được tính một lần. Bảng khách truy cập chỉ lưu mã băm có khóa của IP.",
@@ -3098,8 +3044,7 @@ function setLanguage(pref) {
     $(id).querySelectorAll('h3,p').forEach((node,i) => { node.textContent=t(keys[i]); });
   }
   $('privacyFiles').append(' ' + t('historyPrivacy'));
-  if (!staticMode) $('privacyFiles').append(' ' + t('visitPrivacy') + ' ' + t('previewPrivacy') + ' ' + t('fullPrivacy'));
-  $('publishLabel').querySelector('span').textContent = t('publish');
+  if (!staticMode) $('privacyFiles').append(' ' + t('visitPrivacy') + ' ' + t('fullPrivacy'));
   theme(root.dataset.theme === 'dark');
   refreshLabels();
 }
@@ -3176,7 +3121,7 @@ download.addEventListener('click', event => {
     return;
   }
   const kind = format === 'gif' && $('small').checked ? 'small' : format;
-  refreshDownloads({ id: current.id, kind, size: status.file.info.size, publish: canPublish(), shareFull });
+  refreshDownloads({ id: current.id, kind, size: status.file.info.size, publish: shareFull, shareFull });
 });
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let current = null;
@@ -3291,26 +3236,17 @@ function message(text, error = false) {
   status.tip = text;
   refreshLabels();
 }
-function canPublish() {
-  return !$('publishLabel').hidden && $('publish').checked;
-}
 function canShareFull() {
-  return canPublish() && !$('fullLabel').hidden && $('shareFull').checked;
+  return !$('fullLabel').hidden && $('shareFull').checked;
 }
 function setDownloadLink(file) {
   download.href = file.blobUrl || file.info.path + '?download=1' +
-    (canPublish() ? '&preview=1' : '') + (canShareFull() ? '&shareFull=1' : '');
+    (canShareFull() ? '&preview=1&shareFull=1' : '');
 }
 function resetFullChoice() {
   $('shareFull').checked = false;
-  $('fullLabel').hidden = !canPublish();
   if (status.file) setDownloadLink(status.file);
 }
-$('publish').checked = store.get('publish', 'on') === 'on';
-$('publish').addEventListener('change', () => {
-  store.set('publish', $('publish').checked ? 'on' : 'off');
-  resetFullChoice();
-});
 $('shareFull').addEventListener('change', () => {
   if (status.file) setDownloadLink(status.file);
 });
@@ -3423,7 +3359,7 @@ on('share', async () => {
 
 function render(info) {
   current = info;
-  $('publishLabel').hidden = staticMode || info.browser || !(info.sample || info.url?.startsWith('https://x.com/'));
+  $('fullLabel').hidden = staticMode || info.browser || !(info.sample || info.url?.startsWith('https://x.com/'));
   document.body.classList.add('has-result');
   $('result').hidden = false;
   $('example').hidden = true;
@@ -3595,14 +3531,14 @@ function setGalleryOpen(open) {
 setGalleryOpen(!reducedMotion.matches);
 on('activityToggle', () => setGalleryOpen($('recentDownloads').hidden));
 
-function galleryLink(item, full) {
+function galleryLink(item) {
   const a = document.createElement('a');
-  const ext = full ? item.format : 'gif';
-  const caption = full ? t('saveFull', {format:ext.toUpperCase()}) : t('savePreview');
-  a.className = full ? 'save-full' : 'save-preview';
-  a.href = full ? '/api/shared/' + item.seq + '.' + ext : '/api/previews/' + item.seq + '.gif?download=1';
-  a.download = 'LoopDrop-' + item.seq + (full ? '' : '-preview') + '.' + ext;
-  a.title = caption + ' · ' + mb(full ? item.size : item.previewSize);
+  const ext = item.format;
+  const caption = t('saveFull', {format:ext.toUpperCase()});
+  a.className = 'save-full';
+  a.href = '/api/shared/' + item.seq + '.' + ext;
+  a.download = 'LoopDrop-' + item.seq + '.' + ext;
+  a.title = caption + ' · ' + mb(item.size);
   a.append(download.querySelector('.icon.download').cloneNode(true), caption);
   a.addEventListener('click', () => setTimeout(refreshDownloads, 1500));
   return a;
@@ -3631,9 +3567,7 @@ function renderDownloads() {
     const time = document.createElement('time');
     time.dateTime = new Date(item.time).toISOString();
     time.textContent = date.format(item.time);
-    row.append(img, badge, size, time);
-    if (item.shared) row.append(galleryLink(item, true));
-    row.append(galleryLink(item, false));
+    row.append(img, badge, size, time, galleryLink(item));
     return row;
   });
   $('recentDownloads').replaceChildren(...rows);
@@ -3651,6 +3585,7 @@ async function refreshDownloads(event) {
     const response = await fetch('/api/downloads', options);
     if (!response.ok) return;
     const data = await response.json();
+    data.items = data.items.filter(item => item.shared);
     if (activity && (data.total < activity.total || (data.total === activity.total &&
         data.items.map(x => x.seq).join() === activity.items.map(x => x.seq).join()))) return;
     activity = data;
