@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { Readable } from 'node:stream';
 import { EventEmitter } from 'node:events';
+import { DatabaseSync } from 'node:sqlite';
 import { createService } from '../lib/service.mjs';
 import { createHandler } from '../server.mjs';
 import { createCounter } from '../lib/visits.mjs';
@@ -32,11 +33,14 @@ function endpoint(service, counter = { recordDownload: () => 1, downloads: () =>
   };
 }
 
-test('visits count once per valid request and survive reopening the database', async t => {
+test('one visit per IP across refreshes, connections and restarts, independent of old page views', async t => {
   const folder = await mkdtemp(join(tmpdir(), 'loopdrop-views-'));
-  const path = join(folder, 'data', 'visits.sqlite');
-  const counter = createCounter(path);
-  const other = createCounter(path);
+  const oldPath = join(folder, 'old.sqlite');
+  const legacy = new DatabaseSync(oldPath);
+  legacy.exec('CREATE TABLE visits(id INTEGER PRIMARY KEY, total INTEGER); INSERT INTO visits VALUES(1,99)');
+  legacy.close();
+  const counter = createCounter(oldPath);
+  const other = createCounter(oldPath);
   t.after(async () => {
     counter.close();
     other.close();
@@ -49,25 +53,65 @@ test('visits count once per valid request and survive reopening the database', a
   assert.equal((await call(visit, {total:100})).status, 400);
   assert.equal((await call('/healthz')).status, 200);
   const results = await Promise.all(Array.from({ length: 10 }, () => call(visit, {})));
-  assert.deepEqual(results.map(r => r.json.total).sort((a,b) => a-b), [1,2,3,4,5,6,7,8,9,10]);
+  assert.deepEqual(results.map(r => r.json.total), Array(10).fill(1));
   assert.match(results[0].headers['Cache-Control'], /no-store/);
-  assert.equal(other.record(), 11);
+  assert.equal(other.record('::ffff:127.0.0.1'), 1);
+  assert.equal(other.record('192.0.2.12'), 2);
+  assert.equal(counter.record('::ffff:c000:20c'), 2);
+  assert.equal(other.record('2001:DB8::1'), 3);
+  assert.equal(counter.record('2001:0db8:0:0:0:0:0:1'), 3);
+  assert.throws(() => counter.record('invalid'));
   counter.close();
   other.close();
-  assert.equal(counter.record(), 12);
+  assert.equal(counter.record('192.0.2.12'), 3);
+  const db = new DatabaseSync(oldPath, {readOnly:true});
+  try {
+    assert.equal(db.prepare('SELECT total FROM visits').get().total, 99);
+    const rows = db.prepare('SELECT * FROM unique_visitors').all();
+    assert.equal(rows.length, 3);
+    for (const row of rows) {
+      assert.deepEqual(Object.keys(row), ['tag']);
+      assert.equal(row.tag.byteLength, 32);
+    }
+  } finally { db.close(); }
+  counter.close();
+  await rm(oldPath + '.key');
+  assert.throws(() => counter.record('192.0.2.12'), {code:'ENOENT'});
+});
+
+test('visitor IP comes from the configured proxy only, never arbitrary forwarding headers', async t => {
+  const folder = await mkdtemp(join(tmpdir(), 'loopdrop-proxy-'));
+  const counter = createCounter(join(folder, 'stats.sqlite'));
+  const trust = process.env.TRUST_PROXY;
+  t.after(async () => {
+    if (trust === undefined) delete process.env.TRUST_PROXY;
+    else process.env.TRUST_PROXY = trust;
+    counter.close();
+    await rm(folder, { recursive:true, force:true });
+  });
+  const call = endpoint({},counter);
+  const visit = async headers => (await call('/api/visit', {}, headers)).json.total;
+  process.env.TRUST_PROXY = '0';
+  assert.equal(await visit({'x-real-ip':'192.0.2.1'}), 1);
+  assert.equal(await visit({'x-real-ip':'192.0.2.2'}), 1);
+  process.env.TRUST_PROXY = '1';
+  assert.equal(await visit({'x-real-ip':'192.0.2.1'}), 2);
+  assert.equal(await visit({'x-real-ip':'192.0.2.1','cf-connecting-ip':'192.0.2.3','x-forwarded-for':'192.0.2.4'}), 2);
+  assert.equal(await visit({'x-real-ip':'192.0.2.2'}), 3);
+  assert.equal(await visit({'x-real-ip':'192.0.2.1'}), 3);
 });
 
 test('download total survives trimming, concurrent arrivals, opt-out and reopen', async t => {
   const folder = await mkdtemp(join(tmpdir(), 'loopdrop-downloads-'));
   const counter = createCounter(join(folder, 'stats.sqlite'));
   t.after(async () => { counter.close(); await rm(folder, {recursive:true, force:true}); });
-  assert.equal(counter.record(), 1);
+  assert.equal(counter.record('192.0.2.1'), 1);
   assert.deepEqual(counter.downloads(), {total:0, items:[]});
   const ids = Array.from({length:12}, () => counter.recordDownload());
   for (const seq of ids.reverse()) counter.publish(seq, seq%2 ? 'gif':'mp4', 120, Date.now(), Buffer.of(seq));
   counter.recordDownload();
   counter.close();
-  assert.equal(counter.record(), 2);
+  assert.equal(counter.record('192.0.2.2'), 2);
   assert.equal(counter.downloads().total, 13);
   assert.deepEqual(counter.downloads().items.map(i => i.seq), [12,11,10,9,8,7,6,5,4,3]);
   assert.equal(counter.preview(2), undefined);

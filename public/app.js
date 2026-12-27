@@ -1,4 +1,4 @@
-import { languages, isLanguage, chooseLanguage, translate, localFormats } from './i18n.js?v=3';
+import { languages, isLanguage, chooseLanguage, translate, localFormats } from './i18n.js?v=4';
 const $ = id => document.getElementById(id);
 const on = (id, handler) => $(id).addEventListener('click', handler);
 const store = {
@@ -116,7 +116,7 @@ function setLanguage(pref) {
     $(id).querySelectorAll('h3,p').forEach((node,i) => { node.textContent=t(keys[i]); });
   }
   $('privacyFiles').append(' ' + t('historyPrivacy'));
-  if (!staticMode) $('privacyFiles').append(' ' + t('previewPrivacy'));
+  if (!staticMode) $('privacyFiles').append(' ' + t('visitPrivacy') + ' ' + t('previewPrivacy'));
   $('publishLabel').querySelector('span').textContent = t('publish');
   theme(root.dataset.theme === 'dark');
   refreshLabels();

@@ -85,6 +85,7 @@ export function createHandler(service = createService(), counter = createCounter
       visitors.set(key, row);
     }
     if (++row.count > 30) throw new AppError(429, 'rate');
+    return ip;
   }
   return async (req, res) => {
     const send = (code, type, body, headers = {}) => {
@@ -132,10 +133,10 @@ export function createHandler(service = createService(), counter = createCounter
         return json(200, await downloaded(format, size, body.publish ? id : null));
       }
       if (req.method === 'POST' && path === '/api/visit') {
-        limit(req, 'visits');
+        const ip = limit(req, 'visits');
         const body = await payload(req);
         if (Object.keys(body).length) throw new AppError(400, 'badLink');
-        return json(200, { total: counter.record() });
+        return json(200, { total: counter.record(ip) });
       }
       if (req.method === 'POST' && ['/api/resolve', '/api/gif'].includes(path)) {
         limit(req);
