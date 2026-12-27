@@ -22,6 +22,12 @@ export const languages = {
 
 export const translations = {
   "zh-CN": {
+    "leaderboard": "下载排行榜",
+    "allFiles": "全部",
+    "mostSaved": "下载最多",
+    "lastSaved": "最近下载",
+    "saveCount": "{n} 次下载",
+    "noFormat": "暂时没有公开分享的 {format}。",
     "partnerName": "xbrain商城",
     "partnerTag": "赞助商",
     "partnerOffer": "ChatGPT Plus、Pro、Go 代充，Codex credits 充值及 Codex、Claude 登录验证技术支持",
@@ -124,6 +130,12 @@ export const translations = {
     "tools": "服务器缺少 FFmpeg 或 FFprobe，请联系站点管理员。"
   },
   "zh-TW": {
+    "leaderboard": "下載排行榜",
+    "allFiles": "全部",
+    "mostSaved": "下載最多",
+    "lastSaved": "最近下載",
+    "saveCount": "{n} 次下載",
+    "noFormat": "尚無公開分享的 {format}。",
     "partnerName": "xbrain商城",
     "partnerTag": "贊助商",
     "partnerOffer": "ChatGPT Plus、Pro、Go 代儲，Codex credits 儲值及 Codex、Claude 登入驗證技術支援",
@@ -226,6 +238,12 @@ export const translations = {
     "tools": "伺服器缺少 FFmpeg 或 FFprobe，請聯絡管理員。"
   },
   "en": {
+    "leaderboard": "Download leaderboard",
+    "allFiles": "All",
+    "mostSaved": "Most downloaded",
+    "lastSaved": "Recent downloads",
+    "saveCount": "Downloads: {n}",
+    "noFormat": "No public {format} files yet.",
     "partnerName": "xbrain Store",
     "partnerTag": "Sponsor",
     "partnerOffer": "ChatGPT Plus, Pro, Go and Codex credit top-ups. Sign-in support for Codex and Claude.",
@@ -328,6 +346,12 @@ export const translations = {
     "tools": "The server needs FFmpeg and FFprobe. Contact the site owner."
   },
   "ja": {
+    "leaderboard": "ダウンロードランキング",
+    "allFiles": "すべて",
+    "mostSaved": "ダウンロード数順",
+    "lastSaved": "新着順",
+    "saveCount": "{n} 回",
+    "noFormat": "公開された {format} はまだありません。",
     "partnerName": "xbrain Store",
     "partnerTag": "スポンサー",
     "partnerOffer": "ChatGPT Plus・Pro・Go と Codex クレジットの購入代行、Codex・Claude のログイン認証サポート",
@@ -430,6 +454,12 @@ export const translations = {
     "tools": "サーバーに FFmpeg または FFprobe がありません。管理者にご連絡ください。"
   },
   "ko": {
+    "leaderboard": "다운로드 순위",
+    "allFiles": "전체",
+    "mostSaved": "인기순",
+    "lastSaved": "최근 다운로드",
+    "saveCount": "다운로드 {n}회",
+    "noFormat": "공개된 {format} 파일이 없습니다.",
     "partnerName": "xbrain Store",
     "partnerTag": "스폰서",
     "partnerOffer": "ChatGPT Plus, Pro, Go 및 Codex 크레딧 충전과 Codex, Claude 로그인 인증 지원",
@@ -532,6 +562,12 @@ export const translations = {
     "tools": "서버에 FFmpeg 또는 FFprobe가 없습니다. 관리자에게 문의하세요."
   },
   "es": {
+    "leaderboard": "Clasificación de descargas",
+    "allFiles": "Todo",
+    "mostSaved": "Más descargados",
+    "lastSaved": "Recientes",
+    "saveCount": "Descargas: {n}",
+    "noFormat": "Aún no hay archivos {format} públicos.",
     "partnerName": "xbrain Store",
     "partnerTag": "Patrocinador",
     "partnerOffer": "Recargas de ChatGPT Plus, Pro, Go y créditos de Codex. Ayuda para acceder a Codex y Claude.",
@@ -634,6 +670,12 @@ export const translations = {
     "tools": "Falta FFmpeg o FFprobe en el servidor. Avisa al administrador."
   },
   "fr": {
+    "leaderboard": "Classement des téléchargements",
+    "allFiles": "Tous",
+    "mostSaved": "Les plus téléchargés",
+    "lastSaved": "Récents",
+    "saveCount": "Téléchargements : {n}",
+    "noFormat": "Aucun fichier {format} public.",
     "partnerName": "xbrain Store",
     "partnerTag": "Sponsor",
     "partnerOffer": "Recharges ChatGPT Plus, Pro, Go et crédits Codex. Aide à la connexion à Codex et Claude.",
@@ -736,6 +778,12 @@ export const translations = {
     "tools": "FFmpeg ou FFprobe manque sur le serveur. Contactez l’administrateur."
   },
   "de": {
+    "leaderboard": "Download-Rangliste",
+    "allFiles": "Alle",
+    "mostSaved": "Meistgeladen",
+    "lastSaved": "Neueste",
+    "saveCount": "Downloads: {n}",
+    "noFormat": "Keine öffentlichen {format}-Dateien.",
     "partnerName": "xbrain Store",
     "partnerTag": "Sponsor",
     "partnerOffer": "ChatGPT Plus, Pro, Go und Codex-Guthaben aufladen. Anmeldehilfe für Codex und Claude.",
@@ -838,6 +886,12 @@ export const translations = {
     "tools": "FFmpeg oder FFprobe fehlt. Wende dich an den Betreiber."
   },
   "pt": {
+    "leaderboard": "Ranking de downloads",
+    "allFiles": "Todos",
+    "mostSaved": "Mais baixados",
+    "lastSaved": "Recentes",
+    "saveCount": "Downloads: {n}",
+    "noFormat": "Não há arquivos {format} públicos.",
     "partnerName": "xbrain Store",
     "partnerTag": "Patrocinador",
     "partnerOffer": "Recargas de ChatGPT Plus, Pro, Go e créditos do Codex. Ajuda para entrar no Codex e no Claude.",
@@ -940,6 +994,12 @@ export const translations = {
     "tools": "FFmpeg ou FFprobe não está disponível. Fale com o administrador."
   },
   "it": {
+    "leaderboard": "Classifica download",
+    "allFiles": "Tutti",
+    "mostSaved": "Più scaricati",
+    "lastSaved": "Recenti",
+    "saveCount": "Download: {n}",
+    "noFormat": "Nessun file {format} pubblico.",
     "partnerName": "xbrain Store",
     "partnerTag": "Sponsor",
     "partnerOffer": "Ricariche ChatGPT Plus, Pro, Go e crediti Codex. Assistenza per l’accesso a Codex e Claude.",
@@ -1042,6 +1102,12 @@ export const translations = {
     "tools": "Sul server manca FFmpeg o FFprobe. Contatta il gestore."
   },
   "nl": {
+    "leaderboard": "Downloadranglijst",
+    "allFiles": "Alles",
+    "mostSaved": "Meest gedownload",
+    "lastSaved": "Recent",
+    "saveCount": "Downloads: {n}",
+    "noFormat": "Nog geen openbare {format}-bestanden.",
     "partnerName": "xbrain Store",
     "partnerTag": "Sponsor",
     "partnerOffer": "ChatGPT Plus, Pro, Go en Codex-tegoed opwaarderen. Inloghulp voor Codex en Claude.",
@@ -1144,6 +1210,12 @@ export const translations = {
     "tools": "FFmpeg of FFprobe ontbreekt op de server. Neem contact op met de beheerder."
   },
   "ru": {
+    "leaderboard": "Рейтинг загрузок",
+    "allFiles": "Все",
+    "mostSaved": "Популярные",
+    "lastSaved": "Недавние",
+    "saveCount": "Загрузок: {n}",
+    "noFormat": "Пока нет общедоступных файлов {format}.",
     "partnerName": "xbrain Store",
     "partnerTag": "Спонсор",
     "partnerOffer": "Пополнение ChatGPT Plus, Pro, Go и кредитов Codex. Помощь со входом в Codex и Claude.",
@@ -1246,6 +1318,12 @@ export const translations = {
     "tools": "На сервере нет FFmpeg или FFprobe. Свяжитесь с администратором."
   },
   "tr": {
+    "leaderboard": "İndirme sıralaması",
+    "allFiles": "Tümü",
+    "mostSaved": "En çok indirilen",
+    "lastSaved": "Son indirilen",
+    "saveCount": "İndirme: {n}",
+    "noFormat": "Henüz herkese açık {format} yok.",
     "partnerName": "xbrain Store",
     "partnerTag": "Sponsor",
     "partnerOffer": "ChatGPT Plus, Pro, Go ve Codex kredisi yükleme. Codex ve Claude için oturum açma desteği.",
@@ -1348,6 +1426,12 @@ export const translations = {
     "tools": "Sunucuda FFmpeg veya FFprobe eksik. Yöneticiye bildirin."
   },
   "ar": {
+    "leaderboard": "ترتيب التنزيلات",
+    "allFiles": "الكل",
+    "mostSaved": "الأكثر تنزيلًا",
+    "lastSaved": "الأحدث",
+    "saveCount": "التنزيلات {n}",
+    "noFormat": "لا توجد ملفات {format} عامة بعد.",
     "partnerName": "xbrain Store",
     "partnerTag": "الراعي",
     "partnerOffer": "شحن ChatGPT Plus وPro وGo وأرصدة Codex ودعم تسجيل الدخول إلى Codex وClaude.",
@@ -1450,6 +1534,12 @@ export const translations = {
     "tools": "يفتقد الخادم FFmpeg أو FFprobe. تواصل مع مسؤول الموقع."
   },
   "hi": {
+    "leaderboard": "डाउनलोड रैंकिंग",
+    "allFiles": "सभी",
+    "mostSaved": "सबसे अधिक डाउनलोड",
+    "lastSaved": "हाल के डाउनलोड",
+    "saveCount": "डाउनलोड {n}",
+    "noFormat": "अभी कोई सार्वजनिक {format} फ़ाइल नहीं है।",
     "partnerName": "xbrain Store",
     "partnerTag": "प्रायोजक",
     "partnerOffer": "ChatGPT Plus, Pro, Go और Codex क्रेडिट का रिचार्ज। Codex और Claude में साइन इन के लिए सहायता।",
@@ -1552,6 +1642,12 @@ export const translations = {
     "tools": "सर्वर पर FFmpeg या FFprobe नहीं है। व्यवस्थापक से संपर्क करें।"
   },
   "id": {
+    "leaderboard": "Peringkat unduhan",
+    "allFiles": "Semua",
+    "mostSaved": "Terbanyak",
+    "lastSaved": "Terbaru",
+    "saveCount": "Unduhan: {n}",
+    "noFormat": "Belum ada file {format} publik.",
     "partnerName": "xbrain Store",
     "partnerTag": "Sponsor",
     "partnerOffer": "Isi ulang ChatGPT Plus, Pro, Go dan kredit Codex. Bantuan masuk ke Codex dan Claude.",
@@ -1654,6 +1750,12 @@ export const translations = {
     "tools": "FFmpeg atau FFprobe tidak tersedia di server. Hubungi pengelola."
   },
   "th": {
+    "leaderboard": "อันดับการดาวน์โหลด",
+    "allFiles": "ทั้งหมด",
+    "mostSaved": "ยอดนิยม",
+    "lastSaved": "ล่าสุด",
+    "saveCount": "ดาวน์โหลด {n} ครั้ง",
+    "noFormat": "ยังไม่มีไฟล์ {format} สาธารณะ",
     "partnerName": "xbrain Store",
     "partnerTag": "ผู้สนับสนุน",
     "partnerOffer": "เติมเงิน ChatGPT Plus, Pro, Go และเครดิต Codex พร้อมช่วยยืนยันการเข้าสู่ระบบ Codex และ Claude",
@@ -1756,6 +1858,12 @@ export const translations = {
     "tools": "เซิร์ฟเวอร์ไม่มี FFmpeg หรือ FFprobe โปรดติดต่อผู้ดูแล"
   },
   "vi": {
+    "leaderboard": "Bảng xếp hạng lượt tải",
+    "allFiles": "Tất cả",
+    "mostSaved": "Tải nhiều nhất",
+    "lastSaved": "Gần đây",
+    "saveCount": "{n} lượt tải",
+    "noFormat": "Chưa có tệp {format} công khai.",
     "partnerName": "xbrain Store",
     "partnerTag": "Nhà tài trợ",
     "partnerOffer": "Nạp ChatGPT Plus, Pro, Go và tín dụng Codex. Hỗ trợ đăng nhập Codex và Claude.",

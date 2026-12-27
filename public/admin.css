@@ -73,6 +73,12 @@ td:first-child{font-family:Consolas,monospace;color:#435a80}
 td.active{color:#117e70;font-weight:600}
 footer{padding:22px 0 36px}
 footer p{margin:4px 0}
+#gifBoard{margin-bottom:16px}
+#gifLeaders{display:flex;gap:16px;list-style:none;overflow:auto;margin:16px 0 0;padding:0}
+#gifLeaders li{flex:1;min-width:118px;display:grid;gap:6px}
+#gifLeaders img{width:100%;aspect-ratio:1.65;object-fit:contain;background:#f1f5fc;border-radius:10px}
+#gifLeaders strong{font-size:14px}
+#gifLeaders small{color:var(--muted)}
 a{color:var(--blue)}
 @media(max-width:1050px){
  nav,main{width:calc(100% - 36px)}

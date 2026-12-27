@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>数据后台 · LoopDrop</title>
 <link rel="icon" href="/logo.svg">
-<link rel="stylesheet" href="/admin.css?v=1">
-<script type="module" src="/admin.js?v=1"></script>
+<link rel="stylesheet" href="/admin.css?v=2">
+<script type="module" src="/admin.js?v=2"></script>
 </head>
 <body>
 <header><nav><a href="/"><img src="/logo.svg" alt="" width="30" height="30">LoopDrop</a><span>数据后台</span><button id="logout" hidden>退出登录</button></nav></header>
@@ -56,6 +56,10 @@
     </article>
     <article><h2>首次访问渠道</h2><div class="row labels"><span>渠道</span><span>独立 IP</span><span>点击 IP</span></div><div id="sources"></div></article>
   </div>
+  <article id="gifBoard">
+    <div class="heading"><h2>GIF 下载前五名</h2><span>当前公开列表 · 累计下载 · 不含 MP4</span></div>
+    <ol id="gifLeaders"></ol>
+  </article>
   <article id="records">
     <div class="heading"><h2>最近访客</h2><input type="search" id="filter" placeholder="筛选地区、渠道、编号" aria-label="筛选最近访客"></div>
     <div class="scroll"><table><thead><tr><th>匿名 IP 编号</th><th>国家或地区</th><th>首次渠道</th><th>首次记录</th><th>最近访问</th><th>广告点击</th></tr></thead><tbody></tbody></table></div>

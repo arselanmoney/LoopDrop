@@ -1,4 +1,5 @@
-import { languages, isLanguage, chooseLanguage, translate, localFormats } from './i18n.js?v=11';
+import { languages, isLanguage, chooseLanguage, translate, localFormats } from './i18n.js?v=12';
+import { rankClips } from './ranking.js?v=12';
 const $ = id => document.getElementById(id);
 const on = (id, handler) => $(id).addEventListener('click', handler);
 const store = {
@@ -619,10 +620,18 @@ async function recordVisit() {
 }
 
 const toggleActivity = $('activityToggle');
+let rankCategory='all', rankOrder='popular';
+for (const button of $('rankFilters').querySelectorAll('button')) {
+  button.addEventListener('click',()=>{
+    if(button.dataset.category) rankCategory=button.dataset.category;
+    if(button.dataset.order) rankOrder=button.dataset.order;
+    renderDownloads();
+  });
+}
 function setGalleryOpen(open) {
   toggleActivity.setAttribute('aria-expanded', String(open));
-  $('recentDownloads').hidden = !open;
-  $('noDownloads').hidden = !open || !!activity?.items.length;
+  $('rankFilters').hidden = $('recentDownloads').hidden = !open;
+  $('noDownloads').hidden = !open || !!$('recentDownloads').children.length;
 }
 setGalleryOpen(!reducedMotion.matches);
 on('activityToggle', () => setGalleryOpen($('recentDownloads').hidden));
@@ -644,18 +653,45 @@ function galleryLink(item, compact = false) {
 function renderDownloads() {
   if (!activity) return;
   const lang = document.documentElement.lang;
-  $('activityTitle').textContent = t('recentDownloads');
+  $('activityTitle').textContent = t('leaderboard');
+  toggleActivity.title=t('recentDownloads');
+  label($('rankCategory'),t('format'));
+  label($('rankOrder'),t('leaderboard'));
+  $('rankCategory').firstElementChild.textContent=t('allFiles');
+  for(const button of $('rankCategory').children)
+    button.setAttribute('aria-pressed',String(button.dataset.category===rankCategory));
+  for(const button of $('rankOrder').children) {
+    button.querySelector('span').textContent=t(button.dataset.order==='popular'?'mostSaved':'lastSaved');
+    button.setAttribute('aria-pressed',String(button.dataset.order===rankOrder));
+  }
+  const ranked=rankClips(activity.items,rankCategory,rankOrder);
   $('downloadLabel').textContent = t('downloads');
   $('downloadCount').textContent = activity.total.toLocaleString(lang);
-  $('noDownloads').textContent = t('noDownloads');
-  $('noDownloads').hidden = $('recentDownloads').hidden || activity.items.length > 0;
+  $('noDownloads').textContent = t(rankCategory==='all'?'noDownloads':'noFormat',{format:rankCategory.toUpperCase()});
+  $('noDownloads').hidden = $('recentDownloads').hidden || ranked.length > 0;
   const date = new Intl.DateTimeFormat(lang, { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
   // Avoid downloading every animated thumbnail again when just one card changes.
   const list = $('recentDownloads');
   const existing = new Map(Array.from(list.children, row => [row.dataset.card,row]));
-  const rows = activity.items.map(item => {
-    const key = [lang,item.seq,item.alternate?.seq].join('/');
-    if (existing.has(key)) return existing.get(key);
+  const rows = ranked.map(({files,downloads,lastDownload},index) => {
+    const item=files[0];
+    const key = [lang,...files.map(f=>f.seq)].join('/');
+    function updateRank(row) {
+      const medal=row.querySelector('.place');
+      medal.hidden=rankOrder!=='popular';
+      medal.dataset.rank=index+1;
+      medal.textContent=fmt.n(index+1);
+      const count=row.querySelector('.card-count');
+      count.lastChild.textContent=t('saveCount',{n:downloads.toLocaleString(lang)});
+      const time=row.querySelector('time');
+      time.dateTime=new Date(lastDownload).toISOString();
+      time.textContent=date.format(lastDownload);
+    }
+    if (existing.has(key)) {
+      const row=existing.get(key);
+      updateRank(row);
+      return row;
+    }
     const row = document.createElement('li');
     row.dataset.card = key;
     const img = document.createElement('img');
@@ -664,8 +700,12 @@ function renderDownloads() {
     img.src = '/api/previews/' + item.seq + '.gif';
     const badge = document.createElement('bdi');
     badge.className = 'file-type ' + item.format;
-    const files = item.alternate ? [item, item.alternate] : [item];
     badge.textContent = files.map(file => file.format.toUpperCase()).join(' + ');
+    const medal=document.createElement('bdi');
+    medal.className='place';
+    const count=document.createElement('span');
+    count.className='card-count';
+    count.append(download.querySelector('.icon.download').cloneNode(true),document.createElement('bdi'));
     const sizes = document.createElement('div');
     const links = document.createElement('div');
     sizes.className = 'file-sizes';
@@ -678,9 +718,8 @@ function renderDownloads() {
       links.append(galleryLink(file, files.length > 1));
     }
     const time = document.createElement('time');
-    time.dateTime = new Date(item.time).toISOString();
-    time.textContent = date.format(item.time);
-    row.append(img, badge, sizes, time, links);
+    row.append(img, badge, medal, count, sizes, time, links);
+    updateRank(row);
     return row;
   });
   list.replaceChildren(...rows);

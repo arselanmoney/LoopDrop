@@ -22,7 +22,7 @@ html = html.replaceAll('"/logo.svg"', '"' + await embed('public/logo.svg','image
 
 const parts = await Promise.all(['lib/source.mjs','public/encoder.js','public/browser.js'].map(read));
 const shared = parts.map(code => code.replace(/^import .*?;\s*$/gm,'').replace(/^export /gm,'')).join('\n');
-const scripts = await Promise.all(['public/languages.js','public/i18n.js','public/app.js'].map(read));
+const scripts = await Promise.all(['public/languages.js','public/i18n.js','public/ranking.js','public/app.js'].map(read));
 const main = scripts.map(code => code.replace(/^import .*?;\s*$/gm,'')
   .replace(/^export \{ .*? \};\s*$/gm,'').replace(/^export /gm,'')).join('\n')
   .replaceAll("await import('./browser.js')", 'localMedia');

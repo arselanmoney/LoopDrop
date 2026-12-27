@@ -11,6 +11,7 @@ import { createService } from '../lib/service.mjs';
 import { createHandler } from '../server.mjs';
 import { createCounter } from '../lib/visits.mjs';
 import { groupLegacy } from '../lib/group-legacy.mjs';
+import { rankClips } from '../public/ranking.js';
 import { adminAccess } from '../lib/admin.mjs';
 import { createTrafficGuard } from '../lib/traffic.mjs';
 import { AppError } from '../lib/source.mjs';
@@ -338,6 +339,52 @@ test('30 cards retain both formats, with only the latest GIF per source across r
   assert.equal(counter.downloads().items.length,30);
 });
 
+test('format filters rank by the matching file only and recent order breaks ties',()=>{
+  const gif={seq:1,format:'gif',downloads:5,lastDownload:50};
+  const dual={seq:3,format:'mp4',downloads:12,lastDownload:55,alternate:gif};
+  const more={seq:4,format:'gif',downloads:6,lastDownload:40};
+  const newer={seq:6,format:'gif',downloads:5,lastDownload:90};
+  const video={seq:8,format:'mp4',downloads:1,lastDownload:100};
+  const items=[video,newer,more,dual];
+  const rows=(cat,order)=>rankClips(items,cat,order).map(r=>[r.files[0].seq,r.downloads]);
+  assert.deepEqual(rows('all','popular'),[[3,17],[4,6],[6,5],[8,1]]);
+  assert.deepEqual(rows('gif','popular'),[[4,6],[6,5],[1,5]]);
+  assert.deepEqual(rows('gif','recent'),[[6,5],[1,5],[4,6]]);
+  assert.deepEqual(rows('mp4','recent'),[[8,1],[3,12]]);
+  assert.deepEqual(rankClips([video],'gif'),[]);
+  assert.equal(items[3].alternate,gif);
+});
+
+test('a source keeps separate GIF and MP4 counts through replacements, eviction and restart',async t=>{
+  const folder=await mkdtemp(join(tmpdir(),'loopdrop-ranking-'));
+  let now=10;
+  const c=createCounter(join(folder,'stats.sqlite'),()=>++now);
+  t.after(async()=>{c.close();await rm(folder,{recursive:true,force:true})});
+  function share(format,id,original=id) {
+    const seq=c.recordDownload(format);
+    c.publish(seq,format,1,++now,Buffer.of(1),Buffer.of(id),Buffer.of(original));
+    return seq;
+  }
+  const first=share('gif',1);
+  const transfer=c.sharedInfo(first,'gif');
+  share('mp4',1);
+  const compact=share('gif',2,1);
+  c.recordDownload('gif',true,transfer.clip);
+  c.recordDownload('gif');
+  assert.equal(c.downloads().total,5);
+  assert.equal(c.downloads().items[0].downloads,3);
+  assert.equal(c.downloads().items[0].alternate.downloads,1);
+  assert.equal(c.report(0).topGifs[0].seq,compact);
+  for(let i=3;i<33;i++) share('gif',i);
+  assert.equal(c.sharedFile(compact),undefined);
+  c.close();
+  const again=share('gif',1);
+  assert.equal(c.downloads().items[0].downloads,4);
+  assert.equal(c.report(0).topGifs.length,5);
+  assert.equal(c.report(0).topGifs[0].seq,again);
+  assert.ok(!JSON.stringify(c.downloads()).includes('clip'));
+});
+
 test('gallery saves only share the selected file, count once and expire with the preview', async t => {
   const folder = await mkdtemp(join(tmpdir(), 'loopdrop-shared-'));
   const counter = createCounter(join(folder, 'stats.sqlite'));
@@ -358,7 +405,8 @@ test('gallery saves only share the selected file, count once and expire with the
   const save = '/api/shared/1.gif';
   const preview = '/api/previews/1.gif';
   const image = await call(preview);
-  assert.deepEqual(Object.keys(result.items[0]).sort(),['format','seq','shared','size','time']);
+  assert.deepEqual(Object.keys(result.items[0]).sort(),['downloads','format','lastDownload','seq','shared','size','time']);
+  assert.equal(result.items[0].downloads,1);
   assert.equal(image.headers['Content-Type'],'image/gif');
   assert.equal(image.headers['Content-Disposition'],undefined);
   const info = await inspect(Buffer.from(image.data),24);
@@ -367,6 +415,7 @@ test('gallery saves only share the selected file, count once and expire with the
   assert.equal((await call(save,null,{'sec-fetch-site':'cross-site'})).status,403);
   assert.equal((await call('/api/shared/1.mp4')).status,404);
   assert.equal(counter.downloads().total,1);
+  assert.equal(counter.downloads().items[0].downloads,1);
   const saved = await call(save);
   assert.equal(saved.headers['Content-Type'],'image/gif');
   assert.match(saved.headers['Content-Disposition'],/attachment; filename="LoopDrop-1.gif"/);
@@ -380,7 +429,12 @@ test('gallery saves only share the selected file, count once and expire with the
   const grouped = (await call('/api/downloads')).json;
   assert.equal(grouped.items.length,1);
   assert.equal(grouped.items[0].seq,3);
-  assert.deepEqual(grouped.items[0].alternate,{seq:1,format:'gif',size:gif.size});
+  assert.equal(grouped.items[0].downloads,2);
+  assert.equal(grouped.items[0].alternate.downloads,2);
+  assert.equal(grouped.items[0].alternate.seq,1);
+  assert.equal(grouped.items[0].alternate.format,'gif');
+  assert.equal(grouped.items[0].alternate.size,gif.size);
+  assert.equal(counter.report(0).topGifs[0].downloads,2);
   assert.equal(video.headers['Content-Type'],'video/mp4');
   assert.deepEqual(Buffer.from(video.data),mp4);
   assert.equal(counter.downloads().total,4);

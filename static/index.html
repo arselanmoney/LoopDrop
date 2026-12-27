@@ -356,12 +356,38 @@ body:has(#activity:not([hidden])) main { padding-bottom: clamp(32px, 6vh, 60px) 
 .activity-heading { justify-content: space-between; flex-wrap: wrap }
 #activityToggle { min-height: 40px; font-size: 1rem; font-weight: 650 }
 #activityToggle .icon { width: 17px; color: var(--muted) }
-#activityToggle[aria-expanded=false] .icon { transform: rotate(-90deg) }
+#activityToggle[aria-expanded=false] .icon:last-child { transform: rotate(-90deg) }
+#activityToggle .cup { color: var(--blue); width: 20px }
 #activityToggle:hover { color: var(--blue) }
 .download-total { font-size: .875rem; color: var(--muted); flex-wrap: wrap }
 .download-total .icon { width: 16px; height: 16px }
 #downloadCount { color: var(--ink); font-variant-numeric: tabular-nums; font-weight: 650 }
 #noDownloads { margin: 8px 0; color: var(--muted); line-height: 1.5; font-size: .875rem }
+#rankFilters { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:10px; margin:6px 0 19px }
+#rankFilters > div { display:flex; gap:3px; flex-wrap:wrap }
+#rankFilters button { color:var(--muted); font-size:.83rem; font-weight:600; border-radius:9px; min-height:34px; padding:5px 13px; gap:6px }
+#rankFilters button:hover { color:var(--blue) }
+#rankFilters .icon { width:16px; height:16px }
+#rankOrder { padding:3px; border:1px solid var(--line); border-radius:13px; background:var(--panel) }
+#rankOrder button[aria-pressed=true] { color:var(--blue); background:var(--surface); box-shadow:0 1px 4px #15285620 }
+#rankCategory button[aria-pressed=true] { color:#fff; background:#285eeb }
+.place { position:absolute; top:6px; inset-inline-start:6px; color:#fff; background:#10182fc9;
+  border-radius:9px; min-width:24px; height:23px; padding:0 5px; display:grid; place-items:center; font-size:.74rem; font-weight:750 }
+.place:is([data-rank="1"],[data-rank="2"],[data-rank="3"]) {
+  top:-6px; inset-inline-start:7px; width:30px; height:30px; border-radius:50%; font-size:1rem;
+  border:2px solid var(--rim); background:linear-gradient(140deg,var(--glint),var(--metal) 65%);
+  box-shadow:inset 0 0 0 2px #ffffff60,0 2px 5px #10172a45; color:var(--number); isolation:isolate;
+}
+.place:is([data-rank="1"],[data-rank="2"],[data-rank="3"])::before {
+  content:""; position:absolute; top:23px; height:12px; width:18px; background:var(--rim);
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 62%,0 100%); z-index:-1;
+}
+.place[data-rank="1"] { --rim:#e89a1d; --glint:#fff8bc; --metal:#ffcd43; --number:#724000 }
+.place[data-rank="2"] { --rim:#91a2b8; --glint:#fff; --metal:#d2deed; --number:#354961 }
+.place[data-rank="3"] { --rim:#b4683c; --glint:#ffe5bd; --metal:#e69a62; --number:#582605 }
+.card-count { display:flex; align-items:center; gap:4px; font-weight:650; color:var(--ink); overflow-wrap:anywhere }
+.card-count .icon { width:14px; height:14px; color:var(--blue) }
+#recentDownloads .file-type { inset-inline-start:auto; inset-inline-end:6px; top:7px }
 #recentDownloads { margin: 10px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 18px 12px }
 #recentDownloads:empty { display: none }
 #recentDownloads li { position: relative; min-width: 0; display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: .78rem; line-height: 1.3 }
@@ -382,6 +408,9 @@ body:has(#activity:not([hidden])) main { padding-bottom: clamp(32px, 6vh, 60px) 
 .file-type { position: absolute; top: 7px; inset-inline-start: 7px; color: white; background: #0b1329cc; border-radius: 6px; font-size: .67rem; font-weight: 650; padding: 3px 6px; letter-spacing: .04em }
 #recentDownloads time { color: var(--pale); font-size: .74rem; overflow-wrap: anywhere }
 @media(max-width: 680px) {
+  #rankFilters { margin-bottom:18px; gap:8px }
+  #rankFilters > div { width:100% }
+  #rankFilters button { flex:1; min-height:38px; padding-inline:6px }
   #activity { width: min(100% - 40px,478px); margin-bottom: 18px }
   #activityToggle { font-size: .93rem }
   .download-total { font-size: .81rem }
@@ -592,13 +621,25 @@ SOFTWARE.
   </main>
   <section id="activity" hidden aria-labelledby="activityTitle">
     <div class="activity-heading">
-      <button id="activityToggle" aria-expanded="true" aria-controls="recentDownloads">
+      <button id="activityToggle" aria-expanded="true" aria-controls="rankFilters recentDownloads">
+        <svg class="icon cup" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2v1q0 6 5 6m11-7h4v1q0 6-5 6M12 15v5m-5 1h10"/></svg>
         <span id="activityTitle"></span><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </button>
       <span class="download-total">
         <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
         <span id="downloadLabel"></span><bdi id="downloadCount"></bdi>
       </span>
+    </div>
+    <div id="rankFilters">
+      <div id="rankOrder" role="group">
+        <button data-order="popular" aria-pressed="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 20V10h5v10zm6.5 0V4h5v16zm6.5 0v-7h5v7z"/></svg><span></span></button>
+        <button data-order="recent" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span></span></button>
+      </div>
+      <div id="rankCategory" role="group">
+        <button data-category="all" aria-pressed="true"></button>
+        <button data-category="gif" aria-pressed="false">GIF</button>
+        <button data-category="mp4" aria-pressed="false">MP4</button>
+      </div>
     </div>
     <ol id="recentDownloads"></ol>
     <p id="noDownloads" hidden></p>
@@ -1141,6 +1182,12 @@ const languages = {
 
 const translations = {
   "zh-CN": {
+    "leaderboard": "下载排行榜",
+    "allFiles": "全部",
+    "mostSaved": "下载最多",
+    "lastSaved": "最近下载",
+    "saveCount": "{n} 次下载",
+    "noFormat": "暂时没有公开分享的 {format}。",
     "partnerName": "xbrain商城",
     "partnerTag": "赞助商",
     "partnerOffer": "ChatGPT Plus、Pro、Go 代充，Codex credits 充值及 Codex、Claude 登录验证技术支持",
@@ -1243,6 +1290,12 @@ const translations = {
     "tools": "服务器缺少 FFmpeg 或 FFprobe，请联系站点管理员。"
   },
   "zh-TW": {
+    "leaderboard": "下載排行榜",
+    "allFiles": "全部",
+    "mostSaved": "下載最多",
+    "lastSaved": "最近下載",
+    "saveCount": "{n} 次下載",
+    "noFormat": "尚無公開分享的 {format}。",
     "partnerName": "xbrain商城",
     "partnerTag": "贊助商",
     "partnerOffer": "ChatGPT Plus、Pro、Go 代儲，Codex credits 儲值及 Codex、Claude 登入驗證技術支援",
@@ -1345,6 +1398,12 @@ const translations = {
     "tools": "伺服器缺少 FFmpeg 或 FFprobe，請聯絡管理員。"
   },
   "en": {
+    "leaderboard": "Download leaderboard",
+    "allFiles": "All",
+    "mostSaved": "Most downloaded",
+    "lastSaved": "Recent downloads",
+    "saveCount": "Downloads: {n}",
+    "noFormat": "No public {format} files yet.",
     "partnerName": "xbrain Store",
     "partnerTag": "Sponsor",
     "partnerOffer": "ChatGPT Plus, Pro, Go and Codex credit top-ups. Sign-in support for Codex and Claude.",
@@ -1447,6 +1506,12 @@ const translations = {
     "tools": "The server needs FFmpeg and FFprobe. Contact the site owner."
   },
   "ja": {
+    "leaderboard": "ダウンロードランキング",
+    "allFiles": "すべて",
+    "mostSaved": "ダウンロード数順",
+    "lastSaved": "新着順",
+    "saveCount": "{n} 回",
+    "noFormat": "公開された {format} はまだありません。",
     "partnerName": "xbrain Store",
     "partnerTag": "スポンサー",
     "partnerOffer": "ChatGPT Plus・Pro・Go と Codex クレジットの購入代行、Codex・Claude のログイン認証サポート",
@@ -1549,6 +1614,12 @@ const translations = {
     "tools": "サーバーに FFmpeg または FFprobe がありません。管理者にご連絡ください。"
   },
   "ko": {
+    "leaderboard": "다운로드 순위",
+    "allFiles": "전체",
+    "mostSaved": "인기순",
+    "lastSaved": "최근 다운로드",
+    "saveCount": "다운로드 {n}회",
+    "noFormat": "공개된 {format} 파일이 없습니다.",
     "partnerName": "xbrain Store",
     "partnerTag": "스폰서",
     "partnerOffer": "ChatGPT Plus, Pro, Go 및 Codex 크레딧 충전과 Codex, Claude 로그인 인증 지원",
@@ -1651,6 +1722,12 @@ const translations = {
     "tools": "서버에 FFmpeg 또는 FFprobe가 없습니다. 관리자에게 문의하세요."
   },
   "es": {
+    "leaderboard": "Clasificación de descargas",
+    "allFiles": "Todo",
+    "mostSaved": "Más descargados",
+    "lastSaved": "Recientes",
+    "saveCount": "Descargas: {n}",
+    "noFormat": "Aún no hay archivos {format} públicos.",
     "partnerName": "xbrain Store",
     "partnerTag": "Patrocinador",
     "partnerOffer": "Recargas de ChatGPT Plus, Pro, Go y créditos de Codex. Ayuda para acceder a Codex y Claude.",
@@ -1753,6 +1830,12 @@ const translations = {
     "tools": "Falta FFmpeg o FFprobe en el servidor. Avisa al administrador."
   },
   "fr": {
+    "leaderboard": "Classement des téléchargements",
+    "allFiles": "Tous",
+    "mostSaved": "Les plus téléchargés",
+    "lastSaved": "Récents",
+    "saveCount": "Téléchargements : {n}",
+    "noFormat": "Aucun fichier {format} public.",
     "partnerName": "xbrain Store",
     "partnerTag": "Sponsor",
     "partnerOffer": "Recharges ChatGPT Plus, Pro, Go et crédits Codex. Aide à la connexion à Codex et Claude.",
@@ -1855,6 +1938,12 @@ const translations = {
     "tools": "FFmpeg ou FFprobe manque sur le serveur. Contactez l’administrateur."
   },
   "de": {
+    "leaderboard": "Download-Rangliste",
+    "allFiles": "Alle",
+    "mostSaved": "Meistgeladen",
+    "lastSaved": "Neueste",
+    "saveCount": "Downloads: {n}",
+    "noFormat": "Keine öffentlichen {format}-Dateien.",
     "partnerName": "xbrain Store",
     "partnerTag": "Sponsor",
     "partnerOffer": "ChatGPT Plus, Pro, Go und Codex-Guthaben aufladen. Anmeldehilfe für Codex und Claude.",
@@ -1957,6 +2046,12 @@ const translations = {
     "tools": "FFmpeg oder FFprobe fehlt. Wende dich an den Betreiber."
   },
   "pt": {
+    "leaderboard": "Ranking de downloads",
+    "allFiles": "Todos",
+    "mostSaved": "Mais baixados",
+    "lastSaved": "Recentes",
+    "saveCount": "Downloads: {n}",
+    "noFormat": "Não há arquivos {format} públicos.",
     "partnerName": "xbrain Store",
     "partnerTag": "Patrocinador",
     "partnerOffer": "Recargas de ChatGPT Plus, Pro, Go e créditos do Codex. Ajuda para entrar no Codex e no Claude.",
@@ -2059,6 +2154,12 @@ const translations = {
     "tools": "FFmpeg ou FFprobe não está disponível. Fale com o administrador."
   },
   "it": {
+    "leaderboard": "Classifica download",
+    "allFiles": "Tutti",
+    "mostSaved": "Più scaricati",
+    "lastSaved": "Recenti",
+    "saveCount": "Download: {n}",
+    "noFormat": "Nessun file {format} pubblico.",
     "partnerName": "xbrain Store",
     "partnerTag": "Sponsor",
     "partnerOffer": "Ricariche ChatGPT Plus, Pro, Go e crediti Codex. Assistenza per l’accesso a Codex e Claude.",
@@ -2161,6 +2262,12 @@ const translations = {
     "tools": "Sul server manca FFmpeg o FFprobe. Contatta il gestore."
   },
   "nl": {
+    "leaderboard": "Downloadranglijst",
+    "allFiles": "Alles",
+    "mostSaved": "Meest gedownload",
+    "lastSaved": "Recent",
+    "saveCount": "Downloads: {n}",
+    "noFormat": "Nog geen openbare {format}-bestanden.",
     "partnerName": "xbrain Store",
     "partnerTag": "Sponsor",
     "partnerOffer": "ChatGPT Plus, Pro, Go en Codex-tegoed opwaarderen. Inloghulp voor Codex en Claude.",
@@ -2263,6 +2370,12 @@ const translations = {
     "tools": "FFmpeg of FFprobe ontbreekt op de server. Neem contact op met de beheerder."
   },
   "ru": {
+    "leaderboard": "Рейтинг загрузок",
+    "allFiles": "Все",
+    "mostSaved": "Популярные",
+    "lastSaved": "Недавние",
+    "saveCount": "Загрузок: {n}",
+    "noFormat": "Пока нет общедоступных файлов {format}.",
     "partnerName": "xbrain Store",
     "partnerTag": "Спонсор",
     "partnerOffer": "Пополнение ChatGPT Plus, Pro, Go и кредитов Codex. Помощь со входом в Codex и Claude.",
@@ -2365,6 +2478,12 @@ const translations = {
     "tools": "На сервере нет FFmpeg или FFprobe. Свяжитесь с администратором."
   },
   "tr": {
+    "leaderboard": "İndirme sıralaması",
+    "allFiles": "Tümü",
+    "mostSaved": "En çok indirilen",
+    "lastSaved": "Son indirilen",
+    "saveCount": "İndirme: {n}",
+    "noFormat": "Henüz herkese açık {format} yok.",
     "partnerName": "xbrain Store",
     "partnerTag": "Sponsor",
     "partnerOffer": "ChatGPT Plus, Pro, Go ve Codex kredisi yükleme. Codex ve Claude için oturum açma desteği.",
@@ -2467,6 +2586,12 @@ const translations = {
     "tools": "Sunucuda FFmpeg veya FFprobe eksik. Yöneticiye bildirin."
   },
   "ar": {
+    "leaderboard": "ترتيب التنزيلات",
+    "allFiles": "الكل",
+    "mostSaved": "الأكثر تنزيلًا",
+    "lastSaved": "الأحدث",
+    "saveCount": "التنزيلات {n}",
+    "noFormat": "لا توجد ملفات {format} عامة بعد.",
     "partnerName": "xbrain Store",
     "partnerTag": "الراعي",
     "partnerOffer": "شحن ChatGPT Plus وPro وGo وأرصدة Codex ودعم تسجيل الدخول إلى Codex وClaude.",
@@ -2569,6 +2694,12 @@ const translations = {
     "tools": "يفتقد الخادم FFmpeg أو FFprobe. تواصل مع مسؤول الموقع."
   },
   "hi": {
+    "leaderboard": "डाउनलोड रैंकिंग",
+    "allFiles": "सभी",
+    "mostSaved": "सबसे अधिक डाउनलोड",
+    "lastSaved": "हाल के डाउनलोड",
+    "saveCount": "डाउनलोड {n}",
+    "noFormat": "अभी कोई सार्वजनिक {format} फ़ाइल नहीं है।",
     "partnerName": "xbrain Store",
     "partnerTag": "प्रायोजक",
     "partnerOffer": "ChatGPT Plus, Pro, Go और Codex क्रेडिट का रिचार्ज। Codex और Claude में साइन इन के लिए सहायता।",
@@ -2671,6 +2802,12 @@ const translations = {
     "tools": "सर्वर पर FFmpeg या FFprobe नहीं है। व्यवस्थापक से संपर्क करें।"
   },
   "id": {
+    "leaderboard": "Peringkat unduhan",
+    "allFiles": "Semua",
+    "mostSaved": "Terbanyak",
+    "lastSaved": "Terbaru",
+    "saveCount": "Unduhan: {n}",
+    "noFormat": "Belum ada file {format} publik.",
     "partnerName": "xbrain Store",
     "partnerTag": "Sponsor",
     "partnerOffer": "Isi ulang ChatGPT Plus, Pro, Go dan kredit Codex. Bantuan masuk ke Codex dan Claude.",
@@ -2773,6 +2910,12 @@ const translations = {
     "tools": "FFmpeg atau FFprobe tidak tersedia di server. Hubungi pengelola."
   },
   "th": {
+    "leaderboard": "อันดับการดาวน์โหลด",
+    "allFiles": "ทั้งหมด",
+    "mostSaved": "ยอดนิยม",
+    "lastSaved": "ล่าสุด",
+    "saveCount": "ดาวน์โหลด {n} ครั้ง",
+    "noFormat": "ยังไม่มีไฟล์ {format} สาธารณะ",
     "partnerName": "xbrain Store",
     "partnerTag": "ผู้สนับสนุน",
     "partnerOffer": "เติมเงิน ChatGPT Plus, Pro, Go และเครดิต Codex พร้อมช่วยยืนยันการเข้าสู่ระบบ Codex และ Claude",
@@ -2875,6 +3018,12 @@ const translations = {
     "tools": "เซิร์ฟเวอร์ไม่มี FFmpeg หรือ FFprobe โปรดติดต่อผู้ดูแล"
   },
   "vi": {
+    "leaderboard": "Bảng xếp hạng lượt tải",
+    "allFiles": "Tất cả",
+    "mostSaved": "Tải nhiều nhất",
+    "lastSaved": "Gần đây",
+    "saveCount": "{n} lượt tải",
+    "noFormat": "Chưa có tệp {format} công khai.",
     "partnerName": "xbrain Store",
     "partnerTag": "Nhà tài trợ",
     "partnerOffer": "Nạp ChatGPT Plus, Pro, Go và tín dụng Codex. Hỗ trợ đăng nhập Codex và Claude.",
@@ -3037,6 +3186,22 @@ function localFormats(tag) {
     size: value => value >= 1e6 ? units[1].format(value / 1e6) : units[0].format(Math.ceil(value / 1000))
   };
 }
+
+// Work on copies so changing filters never loses a card's alternate download.
+function rankClips(items, category='all', order='popular') {
+  const ranked=[];
+  for(const item of items) {
+    const files=[item,item.alternate].filter(f=>f && (category==='all' || f.format===category));
+    if(!files.length) continue;
+    const downloads=files.reduce((sum,f)=>sum+(f.downloads??1),0);
+    const lastDownload=Math.max(...files.map(f=>f.lastDownload??f.time??item.time));
+    ranked.push({files,downloads,lastDownload});
+  }
+  return ranked.sort((a,b)=>
+    (order==='popular' ? b.downloads-a.downloads : 0) ||
+    b.lastDownload-a.lastDownload || b.files[0].seq-a.files[0].seq);
+}
+
 
 
 const $ = id => document.getElementById(id);
@@ -3659,10 +3824,18 @@ async function recordVisit() {
 }
 
 const toggleActivity = $('activityToggle');
+let rankCategory='all', rankOrder='popular';
+for (const button of $('rankFilters').querySelectorAll('button')) {
+  button.addEventListener('click',()=>{
+    if(button.dataset.category) rankCategory=button.dataset.category;
+    if(button.dataset.order) rankOrder=button.dataset.order;
+    renderDownloads();
+  });
+}
 function setGalleryOpen(open) {
   toggleActivity.setAttribute('aria-expanded', String(open));
-  $('recentDownloads').hidden = !open;
-  $('noDownloads').hidden = !open || !!activity?.items.length;
+  $('rankFilters').hidden = $('recentDownloads').hidden = !open;
+  $('noDownloads').hidden = !open || !!$('recentDownloads').children.length;
 }
 setGalleryOpen(!reducedMotion.matches);
 on('activityToggle', () => setGalleryOpen($('recentDownloads').hidden));
@@ -3684,18 +3857,45 @@ function galleryLink(item, compact = false) {
 function renderDownloads() {
   if (!activity) return;
   const lang = document.documentElement.lang;
-  $('activityTitle').textContent = t('recentDownloads');
+  $('activityTitle').textContent = t('leaderboard');
+  toggleActivity.title=t('recentDownloads');
+  label($('rankCategory'),t('format'));
+  label($('rankOrder'),t('leaderboard'));
+  $('rankCategory').firstElementChild.textContent=t('allFiles');
+  for(const button of $('rankCategory').children)
+    button.setAttribute('aria-pressed',String(button.dataset.category===rankCategory));
+  for(const button of $('rankOrder').children) {
+    button.querySelector('span').textContent=t(button.dataset.order==='popular'?'mostSaved':'lastSaved');
+    button.setAttribute('aria-pressed',String(button.dataset.order===rankOrder));
+  }
+  const ranked=rankClips(activity.items,rankCategory,rankOrder);
   $('downloadLabel').textContent = t('downloads');
   $('downloadCount').textContent = activity.total.toLocaleString(lang);
-  $('noDownloads').textContent = t('noDownloads');
-  $('noDownloads').hidden = $('recentDownloads').hidden || activity.items.length > 0;
+  $('noDownloads').textContent = t(rankCategory==='all'?'noDownloads':'noFormat',{format:rankCategory.toUpperCase()});
+  $('noDownloads').hidden = $('recentDownloads').hidden || ranked.length > 0;
   const date = new Intl.DateTimeFormat(lang, { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
   // Avoid downloading every animated thumbnail again when just one card changes.
   const list = $('recentDownloads');
   const existing = new Map(Array.from(list.children, row => [row.dataset.card,row]));
-  const rows = activity.items.map(item => {
-    const key = [lang,item.seq,item.alternate?.seq].join('/');
-    if (existing.has(key)) return existing.get(key);
+  const rows = ranked.map(({files,downloads,lastDownload},index) => {
+    const item=files[0];
+    const key = [lang,...files.map(f=>f.seq)].join('/');
+    function updateRank(row) {
+      const medal=row.querySelector('.place');
+      medal.hidden=rankOrder!=='popular';
+      medal.dataset.rank=index+1;
+      medal.textContent=fmt.n(index+1);
+      const count=row.querySelector('.card-count');
+      count.lastChild.textContent=t('saveCount',{n:downloads.toLocaleString(lang)});
+      const time=row.querySelector('time');
+      time.dateTime=new Date(lastDownload).toISOString();
+      time.textContent=date.format(lastDownload);
+    }
+    if (existing.has(key)) {
+      const row=existing.get(key);
+      updateRank(row);
+      return row;
+    }
     const row = document.createElement('li');
     row.dataset.card = key;
     const img = document.createElement('img');
@@ -3704,8 +3904,12 @@ function renderDownloads() {
     img.src = '/api/previews/' + item.seq + '.gif';
     const badge = document.createElement('bdi');
     badge.className = 'file-type ' + item.format;
-    const files = item.alternate ? [item, item.alternate] : [item];
     badge.textContent = files.map(file => file.format.toUpperCase()).join(' + ');
+    const medal=document.createElement('bdi');
+    medal.className='place';
+    const count=document.createElement('span');
+    count.className='card-count';
+    count.append(download.querySelector('.icon.download').cloneNode(true),document.createElement('bdi'));
     const sizes = document.createElement('div');
     const links = document.createElement('div');
     sizes.className = 'file-sizes';
@@ -3718,9 +3922,8 @@ function renderDownloads() {
       links.append(galleryLink(file, files.length > 1));
     }
     const time = document.createElement('time');
-    time.dateTime = new Date(item.time).toISOString();
-    time.textContent = date.format(item.time);
-    row.append(img, badge, sizes, time, links);
+    row.append(img, badge, medal, count, sizes, time, links);
+    updateRank(row);
     return row;
   });
   list.replaceChildren(...rows);

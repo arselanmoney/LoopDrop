@@ -17,6 +17,7 @@ const assets = new Map([
   ['/admin.js', ['admin.js', 'text/javascript; charset=utf-8']],
   ['/world.json', ['world.json', 'application/json']],
   ['/i18n.js', ['i18n.js', 'text/javascript; charset=utf-8']],
+  ['/ranking.js', ['ranking.js', 'text/javascript; charset=utf-8']],
   ['/languages.js', ['languages.js', 'text/javascript; charset=utf-8']],
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/app.css', ['app.css', 'text/css; charset=utf-8']],
@@ -130,7 +131,8 @@ export function createHandler(service = createService(), counter = createCounter
         guard.limit(net, shared ? 'downloads' : 'previews', shared ? 30 : 180);
         if (preview && url.searchParams.get('download') === '1') throw new AppError(404, 'notFound');
         const gif = preview && counter.preview(seq);
-        const size = shared ? counter.sharedSize(seq, format) : gif?.byteLength;
+        const info = shared && counter.sharedInfo(seq, format);
+        const size = shared ? info?.size : gif?.byteLength;
         if (!size) throw new AppError(404, 'notFound');
         const type = format === 'gif' ? 'image/gif' : 'video/mp4';
         const headers = shared ? {
@@ -149,8 +151,8 @@ export function createHandler(service = createService(), counter = createCounter
           res.once('finish', release);
           res.once('close', release);
           res.once('finish', () => {
-            // Saving from the gallery must not republish or reorder a post.
-            try { counter.recordDownload(format,true); } catch { /* file already sent */ }
+            // Attribute the completed response even if a newer share replaced it mid-transfer.
+            try { counter.recordDownload(format,true,info.clip); } catch { /* file already sent */ }
           });
         }
         return send(200, type, bytes, headers);

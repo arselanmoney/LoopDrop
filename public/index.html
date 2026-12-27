@@ -9,10 +9,10 @@
   <link rel="icon" type="image/svg+xml" href="/logo.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" as="image" href="/folder.webp">
-  <link rel="stylesheet" href="/app.css?v=11">
-  <link rel="modulepreload" href="/i18n.js?v=11">
-  <link rel="modulepreload" href="/languages.js?v=11">
-  <script type="module" src="/app.js?v=11" blocking="render"></script>
+  <link rel="stylesheet" href="/app.css?v=12">
+  <link rel="modulepreload" href="/i18n.js?v=12">
+  <link rel="modulepreload" href="/languages.js?v=12">
+  <script type="module" src="/app.js?v=12" blocking="render"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -154,13 +154,25 @@ SOFTWARE.
   </main>
   <section id="activity" hidden aria-labelledby="activityTitle">
     <div class="activity-heading">
-      <button id="activityToggle" aria-expanded="true" aria-controls="recentDownloads">
+      <button id="activityToggle" aria-expanded="true" aria-controls="rankFilters recentDownloads">
+        <svg class="icon cup" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2v1q0 6 5 6m11-7h4v1q0 6-5 6M12 15v5m-5 1h10"/></svg>
         <span id="activityTitle"></span><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </button>
       <span class="download-total">
         <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
         <span id="downloadLabel"></span><bdi id="downloadCount"></bdi>
       </span>
+    </div>
+    <div id="rankFilters">
+      <div id="rankOrder" role="group">
+        <button data-order="popular" aria-pressed="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 20V10h5v10zm6.5 0V4h5v16zm6.5 0v-7h5v7z"/></svg><span></span></button>
+        <button data-order="recent" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span></span></button>
+      </div>
+      <div id="rankCategory" role="group">
+        <button data-category="all" aria-pressed="true"></button>
+        <button data-category="gif" aria-pressed="false">GIF</button>
+        <button data-category="mp4" aria-pressed="false">MP4</button>
+      </div>
     </div>
     <ol id="recentDownloads"></ol>
     <p id="noDownloads" hidden></p>

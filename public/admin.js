@@ -28,6 +28,7 @@ function session(value){
   $('logout').hidden=$('dashboard').hidden=true;
   if (!token) {
     data=null;
+    $('gifLeaders').replaceChildren();
     document.querySelector('tbody').replaceChildren();
     $('password').focus();
   }
@@ -135,6 +136,16 @@ function records(){
 }
 function render(){
   const d=data;
+  const leaders=(d.topGifs||[]).map((gif,i)=>{
+    const li=node('li'),img=node('img');
+    img.alt='GIF #'+gif.seq;
+    img.loading='lazy';
+    img.src='/api/previews/'+gif.seq+'.gif';
+    li.append(img,node('strong',(['🥇','🥈','🥉'][i]||('第 '+(i+1)+' 名'))+'　'+fmt(gif.downloads)+' 次'),
+      node('small','#'+gif.seq+' · '+date(gif.lastDownload).slice(5)));
+    return li;
+  });
+  $('gifLeaders').replaceChildren(...(leaders.length?leaders:[node('p','暂无公开 GIF')]));
   for(const id of ['visitors','downloads','todayClicks','adClicks']) show(id,fmt(d[id]));
   show('coverage',d.visitors>d.tracked?'含 '+fmt(d.visitors-d.tracked)+' 个历史未归因 IP':'按所选时段去重');
   show('gallery','GIF '+fmt(d.gif)+' · MP4 '+fmt(d.mp4)+' · 互存 '+fmt(d.gallery));
