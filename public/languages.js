@@ -22,6 +22,10 @@ export const languages = {
 
 export const translations = {
   "zh-CN": {
+    "savePreview": "保存预览 GIF",
+    "saveFull": "保存完整 {format}",
+    "allowFull": "允许他人保存这次下载的完整 {format}",
+    "fullPrivacy": "任何人都能保存公开预览。仅当你另外勾选分享完整文件时，其他人才能保存这份完整文件。记录移出最近 10 条后，下载链接失效。",
     "downloads": "累计下载次数",
     "recentDownloads": "最近 10 条下载",
     "noDownloads": "暂无公开动图预览",
@@ -119,6 +123,10 @@ export const translations = {
     "tools": "服务器缺少 FFmpeg 或 FFprobe，请联系站点管理员。"
   },
   "zh-TW": {
+    "savePreview": "儲存預覽 GIF",
+    "saveFull": "儲存完整 {format}",
+    "allowFull": "允許他人儲存這次下載的完整 {format}",
+    "fullPrivacy": "任何人都可儲存公開預覽。只有另外勾選分享時才會開放完整檔案。紀錄移出最近 10 筆後，下載連結即失效。",
     "downloads": "累計下載次數",
     "recentDownloads": "最近 10 筆下載",
     "noDownloads": "暫無公開動圖預覽",
@@ -216,6 +224,10 @@ export const translations = {
     "tools": "伺服器缺少 FFmpeg 或 FFprobe，請聯絡管理員。"
   },
   "en": {
+    "savePreview": "Save preview GIF",
+    "saveFull": "Save full {format}",
+    "allowFull": "Let others save the full {format} from this download",
+    "fullPrivacy": "Anyone can save a public preview. The full file is available only if you explicitly share it for that download. Links expire when the entry leaves the latest 10.",
     "downloads": "Total downloads",
     "recentDownloads": "Last 10 downloads",
     "noDownloads": "No public previews yet",
@@ -313,6 +325,10 @@ export const translations = {
     "tools": "The server needs FFmpeg and FFprobe. Contact the site owner."
   },
   "ja": {
+    "savePreview": "プレビューGIFを保存",
+    "saveFull": "完全版{format}を保存",
+    "allowFull": "今回の{format}全体を他の人が保存できるようにする",
+    "fullPrivacy": "公開プレビューは誰でも保存できます。ファイル全体は個別に共有を選んだ場合のみ保存可能です。最新10件から外れるとリンクは無効になります。",
     "downloads": "累計ダウンロード数",
     "recentDownloads": "最近のダウンロード10件",
     "noDownloads": "公開プレビューはまだありません",
@@ -410,6 +426,10 @@ export const translations = {
     "tools": "サーバーに FFmpeg または FFprobe がありません。管理者にご連絡ください。"
   },
   "ko": {
+    "savePreview": "미리보기 GIF 저장",
+    "saveFull": "전체 {format} 저장",
+    "allowFull": "이번 다운로드의 전체 {format} 저장 허용",
+    "fullPrivacy": "공개 미리보기는 누구나 저장할 수 있습니다. 전체 파일은 별도로 공유한 경우에만 저장할 수 있습니다. 최근 10건에서 제외되면 링크가 만료됩니다.",
     "downloads": "총 다운로드 수",
     "recentDownloads": "최근 다운로드 10건",
     "noDownloads": "공개된 미리보기가 없습니다",
@@ -507,6 +527,10 @@ export const translations = {
     "tools": "서버에 FFmpeg 또는 FFprobe가 없습니다. 관리자에게 문의하세요."
   },
   "es": {
+    "savePreview": "Guardar vista GIF",
+    "saveFull": "Guardar {format} completo",
+    "allowFull": "Permitir que otros guarden el {format} completo de esta descarga",
+    "fullPrivacy": "Cualquiera puede guardar las vistas previas públicas. El archivo completo solo se comparte si lo eliges para esa descarga. Los enlaces caducan al salir de las 10 últimas.",
     "downloads": "Descargas totales",
     "recentDownloads": "Últimas 10 descargas",
     "noDownloads": "Aún no hay vistas previas públicas",
@@ -604,6 +628,10 @@ export const translations = {
     "tools": "Falta FFmpeg o FFprobe en el servidor. Avisa al administrador."
   },
   "fr": {
+    "savePreview": "Enregistrer l’aperçu GIF",
+    "saveFull": "Enregistrer le {format} complet",
+    "allowFull": "Autoriser les autres à enregistrer ce {format} complet",
+    "fullPrivacy": "Tout le monde peut enregistrer les aperçus publics. Le fichier complet nécessite votre accord pour chaque téléchargement. Les liens expirent à la sortie des 10 derniers aperçus.",
     "downloads": "Total des téléchargements",
     "recentDownloads": "10 derniers téléchargements",
     "noDownloads": "Aucun aperçu public pour le moment",
@@ -701,6 +729,10 @@ export const translations = {
     "tools": "FFmpeg ou FFprobe manque sur le serveur. Contactez l’administrateur."
   },
   "de": {
+    "savePreview": "GIF-Vorschau speichern",
+    "saveFull": "Ganzes {format} speichern",
+    "allowFull": "Anderen das Speichern der vollständigen {format}-Datei erlauben",
+    "fullPrivacy": "Öffentliche Vorschauen sind frei speicherbar. Die ganze Datei muss für jeden Download einzeln freigegeben werden. Die Links verfallen, sobald der Eintrag die letzten 10 verlässt.",
     "downloads": "Downloads insgesamt",
     "recentDownloads": "Letzte 10 Downloads",
     "noDownloads": "Noch keine öffentlichen Vorschauen",
@@ -798,6 +830,10 @@ export const translations = {
     "tools": "FFmpeg oder FFprobe fehlt. Wende dich an den Betreiber."
   },
   "pt": {
+    "savePreview": "Salvar prévia GIF",
+    "saveFull": "Salvar {format} completo",
+    "allowFull": "Permitir que outras pessoas salvem o {format} completo deste download",
+    "fullPrivacy": "Qualquer pessoa pode salvar uma prévia pública. O arquivo completo exige sua autorização a cada download. Os links expiram ao sair da lista dos 10 mais recentes.",
     "downloads": "Total de downloads",
     "recentDownloads": "Últimos 10 downloads",
     "noDownloads": "Ainda não há prévias públicas",
@@ -895,6 +931,10 @@ export const translations = {
     "tools": "FFmpeg ou FFprobe não está disponível. Fale com o administrador."
   },
   "it": {
+    "savePreview": "Salva anteprima GIF",
+    "saveFull": "Salva {format} completo",
+    "allowFull": "Consenti ad altri di salvare il {format} completo di questo download",
+    "fullPrivacy": "Chiunque può salvare le anteprime pubbliche. Il file completo si condivide solo con il tuo consenso per ogni download. I link scadono quando la voce esce dalle ultime 10.",
     "downloads": "Download totali",
     "recentDownloads": "Ultimi 10 download",
     "noDownloads": "Nessuna anteprima pubblica",
@@ -992,6 +1032,10 @@ export const translations = {
     "tools": "Sul server manca FFmpeg o FFprobe. Contatta il gestore."
   },
   "nl": {
+    "savePreview": "GIF-voorbeeld opslaan",
+    "saveFull": "Volledige {format} opslaan",
+    "allowFull": "Anderen dit volledige {format}-bestand laten opslaan",
+    "fullPrivacy": "Iedereen kan openbare voorbeelden opslaan. Voor het hele bestand is per download toestemming nodig. Links vervallen zodra het item niet meer bij de laatste 10 staat.",
     "downloads": "Totaal gedownload",
     "recentDownloads": "Laatste 10 downloads",
     "noDownloads": "Nog geen openbare voorbeelden",
@@ -1089,6 +1133,10 @@ export const translations = {
     "tools": "FFmpeg of FFprobe ontbreekt op de server. Neem contact op met de beheerder."
   },
   "ru": {
+    "savePreview": "Скачать GIF-превью",
+    "saveFull": "Скачать весь {format}",
+    "allowFull": "Разрешить другим сохранить этот {format} целиком",
+    "fullPrivacy": "Публичное превью может сохранить любой. Полный файл доступен только с вашего отдельного согласия для каждой загрузки. Ссылки действуют, пока запись входит в последние 10.",
     "downloads": "Всего скачиваний",
     "recentDownloads": "Последние 10 скачиваний",
     "noDownloads": "Публичных превью пока нет",
@@ -1186,6 +1234,10 @@ export const translations = {
     "tools": "На сервере нет FFmpeg или FFprobe. Свяжитесь с администратором."
   },
   "tr": {
+    "savePreview": "GIF önizlemesini kaydet",
+    "saveFull": "Tam {format} kaydet",
+    "allowFull": "Başkaları bu {format} dosyasının tamamını kaydedebilsin",
+    "fullPrivacy": "Herkes açık önizlemeleri kaydedebilir. Tam dosya her indirmede ayrıca izin verirseniz paylaşılır. Kayıt son 10 arasından çıktığında bağlantılar geçersiz olur.",
     "downloads": "Toplam indirme",
     "recentDownloads": "Son 10 indirme",
     "noDownloads": "Henüz herkese açık önizleme yok",
@@ -1283,6 +1335,10 @@ export const translations = {
     "tools": "Sunucuda FFmpeg veya FFprobe eksik. Yöneticiye bildirin."
   },
   "ar": {
+    "savePreview": "حفظ معاينة GIF",
+    "saveFull": "حفظ {format} كاملًا",
+    "allowFull": "السماح للآخرين بحفظ ملف {format} الكامل لهذا التنزيل",
+    "fullPrivacy": "يمكن للجميع حفظ المعاينة العامة. يتطلب الملف الكامل موافقتك في كل تنزيل. تنتهي الروابط عند خروج الملف من آخر 10 تنزيلات.",
     "downloads": "إجمالي التنزيلات",
     "recentDownloads": "آخر 10 تنزيلات",
     "noDownloads": "لا توجد معاينات عامة بعد",
@@ -1380,6 +1436,10 @@ export const translations = {
     "tools": "يفتقد الخادم FFmpeg أو FFprobe. تواصل مع مسؤول الموقع."
   },
   "hi": {
+    "savePreview": "GIF प्रीव्यू सहेजें",
+    "saveFull": "पूरा {format} सहेजें",
+    "allowFull": "दूसरों को इस बार पूरी {format} फ़ाइल सहेजने दें",
+    "fullPrivacy": "सार्वजनिक प्रीव्यू कोई भी सहेज सकता है। पूरी फ़ाइल हर डाउनलोड पर अलग अनुमति से मिलती है। सूची की आखिरी 10 प्रविष्टियों से हटते ही लिंक बंद हो जाते हैं।",
     "downloads": "कुल डाउनलोड",
     "recentDownloads": "पिछले 10 डाउनलोड",
     "noDownloads": "अभी कोई सार्वजनिक प्रीव्यू नहीं है",
@@ -1477,6 +1537,10 @@ export const translations = {
     "tools": "सर्वर पर FFmpeg या FFprobe नहीं है। व्यवस्थापक से संपर्क करें।"
   },
   "id": {
+    "savePreview": "Simpan pratinjau GIF",
+    "saveFull": "Simpan {format} penuh",
+    "allowFull": "Izinkan orang lain menyimpan {format} lengkap dari unduhan ini",
+    "fullPrivacy": "Siapa saja bisa menyimpan pratinjau publik. Berkas lengkap perlu izin Anda setiap kali mengunduh. Tautan kedaluwarsa ketika entri keluar dari 10 terbaru.",
     "downloads": "Total unduhan",
     "recentDownloads": "10 unduhan terbaru",
     "noDownloads": "Belum ada pratinjau publik",
@@ -1574,6 +1638,10 @@ export const translations = {
     "tools": "FFmpeg atau FFprobe tidak tersedia di server. Hubungi pengelola."
   },
   "th": {
+    "savePreview": "บันทึก GIF ตัวอย่าง",
+    "saveFull": "บันทึก {format} เต็ม",
+    "allowFull": "อนุญาตให้ผู้อื่นบันทึกไฟล์ {format} เต็มในการดาวน์โหลดครั้งนี้",
+    "fullPrivacy": "ทุกคนบันทึกภาพตัวอย่างสาธารณะได้ การแชร์ไฟล์เต็มต้องได้รับอนุญาตแยกทุกครั้ง ลิงก์จะหมดอายุเมื่อออกจาก 10 รายการล่าสุด",
     "downloads": "ยอดดาวน์โหลดทั้งหมด",
     "recentDownloads": "10 รายการล่าสุด",
     "noDownloads": "ยังไม่มีภาพตัวอย่างสาธารณะ",
@@ -1671,6 +1739,10 @@ export const translations = {
     "tools": "เซิร์ฟเวอร์ไม่มี FFmpeg หรือ FFprobe โปรดติดต่อผู้ดูแล"
   },
   "vi": {
+    "savePreview": "Lưu GIF xem trước",
+    "saveFull": "Lưu {format} đầy đủ",
+    "allowFull": "Cho phép người khác lưu toàn bộ {format} của lượt tải này",
+    "fullPrivacy": "Ai cũng có thể lưu bản xem trước công khai. Tệp đầy đủ cần được cho phép riêng mỗi lần tải. Liên kết hết hạn khi mục đó rời 10 lượt tải mới nhất.",
     "downloads": "Tổng lượt tải",
     "recentDownloads": "10 lượt tải gần đây",
     "noDownloads": "Chưa có bản xem trước công khai",

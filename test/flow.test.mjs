@@ -142,7 +142,10 @@ test('downloads distinguish explicit saves from previews and only publish verifi
   const result = (await call(stats,event)).json;
   assert.equal(result.total,1);
   assert.equal(result.items[0].format,'gif');
-  assert.deepEqual(Object.keys(result.items[0]).sort(),['format','seq','size','time']);
+  assert.deepEqual(Object.keys(result.items[0]).sort(),['format','previewSize','seq','shared','size','time']);
+  assert.equal(result.items[0].shared,0);
+  assert.equal((await call('/api/shared/1.gif')).status,404);
+  assert.equal((await call('/api/shared/1.mp4')).status,404);
   const image = await call('/api/previews/1.gif');
   assert.equal(image.headers['Content-Type'],'image/gif');
   const info = await inspect(Buffer.from(image.data),24);
@@ -154,10 +157,58 @@ test('downloads distinguish explicit saves from previews and only publish verifi
   assert.equal((await call(stats,{kind:'mp4',size:200})).status,410);
   const direct = (await call('/api/resolve',{url:address})).json;
   await call(direct.path);
-  await call(stats,{id:direct.id,kind:'mp4',size:direct.size,publish:true});
+  await call(stats,{id:direct.id,kind:'mp4',size:direct.size,publish:true,shareFull:true});
   assert.equal(counter.downloads().total,4);
   assert.equal(counter.downloads().items.length,2);
   assert.equal((await call('/api/previews/5.gif')).status,404);
+});
+
+test('gallery saves only share the selected file, count once and expire with the preview', async t => {
+  const folder = await mkdtemp(join(tmpdir(), 'loopdrop-shared-'));
+  const counter = createCounter(join(folder, 'stats.sqlite'));
+  const service = createService();
+  t.after(async () => { service.close(); counter.close(); await rm(folder, {recursive:true,force:true}); });
+  const call = endpoint(service, counter);
+  const clip = (await call('/api/resolve',{sample:true})).json;
+  const gif = (await call('/api/gif',{id:clip.id,compact:true})).json;
+  const original = await call(gif.path);
+  const event = {id:clip.id,kind:'small',size:gif.size,publish:true,shareFull:true};
+  for (const bad of [{publish:false},{shareFull:'1'},{id:undefined}]) {
+    assert.equal((await call('/api/downloads',{...event,...bad})).status,400);
+  }
+  const result = (await call('/api/downloads',event)).json;
+  assert.equal(result.items[0].shared,1);
+  assert.equal(result.items[0].size,gif.size);
+  counter.close();
+  const save = '/api/shared/1.gif';
+  const preview = '/api/previews/1.gif';
+  const image = await call(preview);
+  assert.equal(image.data.length,result.items[0].previewSize);
+  assert.equal((await call(save,null,{},'HEAD')).headers['Content-Length'],gif.size);
+  assert.equal((await call(save,null,{'sec-fetch-site':'cross-site'})).status,403);
+  assert.equal((await call('/api/shared/1.mp4')).status,404);
+  assert.equal(counter.downloads().total,1);
+  const saved = await call(save);
+  assert.equal(saved.headers['Content-Type'],'image/gif');
+  assert.match(saved.headers['Content-Disposition'],/attachment; filename="LoopDrop-1.gif"/);
+  assert.deepEqual(Buffer.from(saved.data),original.data);
+  const savedPreview = await call(preview+'?download=1');
+  assert.deepEqual(savedPreview.data,image.data);
+  assert.match(savedPreview.headers['Content-Disposition'],/LoopDrop-1-preview.gif/);
+  assert.equal(counter.downloads().total,3);
+  assert.deepEqual(counter.downloads().items.map(i=>i.seq),[1]);
+  await call(clip.path+'?download=1&preview=1&shareFull=1',null,{'sec-fetch-site':'same-origin'});
+  await new Promise(resolve => setImmediate(resolve));
+  const video = await call('/api/shared/4.mp4');
+  assert.equal(video.headers['Content-Type'],'video/mp4');
+  assert.deepEqual(Buffer.from(video.data),mp4);
+  assert.equal(counter.downloads().total,5);
+  for(let i=0;i<10;i++) counter.publish(counter.recordDownload(),'gif',gif.size,Date.now(),image.data);
+  assert.equal((await call(save)).status,404);
+  assert.equal((await call(preview)).status,404);
+  assert.equal((await call('/api/shared/4.mp4')).status,404);
+  assert.equal(counter.sharedFile(1),undefined);
+  assert.equal(counter.sharedFile(4),undefined);
 });
 
 test('download reporting requires media delivery or a recent browser fallback', async () => {

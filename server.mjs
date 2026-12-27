@@ -82,13 +82,14 @@ export function createHandler(service = createService(), counter = createCounter
     if (!item || item.until <= Date.now() || item.uses <= 0) throw new AppError(410, 'expired');
     item.uses--;
   }
-  async function downloaded(format, size, previewId) {
+  let sharedInFlight = 0;
+  async function downloaded(format, size, previewId, full) {
     const seq = counter.recordDownload();
     const time = Date.now();
     if (previewId) {
       try {
         const gif = await service.preview(previewId);
-        if (gif) counter.publish(seq, format, size, time, gif);
+        if (gif) counter.publish(seq, format, size, time, gif, full);
       } catch { /* A missing clip or busy encoder should not lose a download. */ }
     }
     return counter.downloads();
@@ -113,12 +114,37 @@ export function createHandler(service = createService(), counter = createCounter
         throw new AppError(403, 'badLink');
       }
       const preview = /^\/api\/previews\/([1-9]\d{0,14})\.gif$/.exec(path);
-      if (preview && ['GET','HEAD'].includes(req.method)) {
-        guard.limit(net, 'previews', 180);
-        const gif = counter.preview(Number(preview[1]));
-        if (!gif) throw new AppError(404, 'notFound');
-        if (req.method === 'GET') guard.transfer(net, gif.byteLength);
-        return send(200, 'image/gif', gif);
+      const shared = /^\/api\/shared\/([1-9]\d{0,14})\.(gif|mp4)$/.exec(path);
+      if ((preview || shared) && ['GET','HEAD'].includes(req.method)) {
+        const seq = Number((shared || preview)[1]);
+        const format = shared ? shared[2] : 'gif';
+        const attachment = !!shared || url.searchParams.get('download') === '1';
+        guard.limit(net, attachment ? 'downloads' : 'previews', attachment ? 30 : 180);
+        const gif = preview && counter.preview(seq);
+        const size = shared ? counter.sharedSize(seq, format) : gif?.byteLength;
+        if (!size) throw new AppError(404, 'notFound');
+        const type = format === 'gif' ? 'image/gif' : 'video/mp4';
+        const headers = attachment ? {
+          'Content-Disposition': 'attachment; filename="LoopDrop-' + seq + (shared ? '' : '-preview') + '.' + format + '"'
+        } : {};
+        if (req.method === 'HEAD') return send(200,type,'',{ ...headers, 'Content-Length':size });
+        // Check limits before loading large files. Release the budget on disconnect, too.
+        if (shared && sharedInFlight + size > 96 * 1024 * 1024) throw new AppError(503,'busy');
+        guard.transfer(net, size);
+        const bytes = shared ? counter.sharedFile(seq) : gif;
+        if (!bytes) throw new AppError(404, 'notFound');
+        if (shared) {
+          sharedInFlight += size;
+          let released = false;
+          const release = () => { if (!released) sharedInFlight -= size; released = true; };
+          res.once('finish', release);
+          res.once('close', release);
+        }
+        if (attachment) res.once('finish', () => {
+          // Saving from the gallery must not republish or reorder a post.
+          try { counter.recordDownload(); } catch { /* file already sent */ }
+        });
+        return send(200, type, bytes, headers);
       }
       if (path === '/api/downloads' && req.method === 'GET') {
         guard.limit(net, 'feed', 90);
@@ -129,19 +155,22 @@ export function createHandler(service = createService(), counter = createCounter
       if (path === '/api/downloads' && req.method === 'POST') {
         guard.limit(net, 'downloads');
         const body = await payload(req);
-        const { kind, size, id } = body;
+        const { kind, size, id, shareFull = false } = body;
         const format = kind === 'small' ? 'gif' : kind;
         const max = (format === 'mp4' ? 32 : 24) * 1024 * 1024;
         if (!['gif','mp4'].includes(format) || !Number.isSafeInteger(size) || size < 1 || size > max ||
             (body.publish !== undefined && typeof body.publish !== 'boolean') ||
-            Object.keys(body).some(k => !['id','kind','size','publish'].includes(k))) {
+            typeof shareFull !== 'boolean' || (shareFull && (!id || body.publish !== true)) ||
+            Object.keys(body).some(k => !['id','kind','size','publish','shareFull'].includes(k))) {
           throw new AppError(400, 'badLink');
         }
+        let full;
         if (id !== undefined) {
           if (typeof id !== 'string' || !/^[0-9a-f]{32}$/.test(id)) throw new AppError(400, 'badLink');
           try {
             const file = service.media(id, kind);
             if (file.bytes.length !== size) throw new AppError(400, 'badLink');
+            if (shareFull) full = file.bytes;
           } catch (err) {
             // A browser can still save a blob after its temporary server copy expired.
             if (err.status !== 410) throw err;
@@ -150,7 +179,7 @@ export function createHandler(service = createService(), counter = createCounter
           }
           useReport(ip + '/' + id + '/' + kind + '/' + size);
         } else useReport('fallback/' + ip);
-        return json(200, await downloaded(format, size, body.publish ? id : null));
+        return json(200, await downloaded(format, size, body.publish ? id : null, full));
       }
       if (req.method === 'POST' && path === '/api/visit') {
         guard.limit(net, 'visits');
@@ -201,8 +230,9 @@ export function createHandler(service = createService(), counter = createCounter
       if (disposition === 'attachment' && req.method === 'GET' &&
           (!range || (range.start === 0 && range.end === bytes.length - 1))) {
         const publish = url.searchParams.get('preview') === '1' && req.headers['sec-fetch-site'] === 'same-origin';
+        const full = publish && url.searchParams.get('shareFull') === '1' ? bytes : undefined;
         res.once('finish', () => {
-          downloaded(mp4 ? 'mp4' : 'gif', bytes.length, publish ? file[1] : null).catch(() => {});
+          downloaded(mp4 ? 'mp4' : 'gif', bytes.length, publish ? file[1] : null, full).catch(() => {});
         });
       }
       if (range === null) return send(200, type, bytes, headers);

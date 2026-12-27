@@ -1,4 +1,4 @@
-import { languages, isLanguage, chooseLanguage, translate, localFormats } from './i18n.js?v=4';
+import { languages, isLanguage, chooseLanguage, translate, localFormats } from './i18n.js?v=6';
 const $ = id => document.getElementById(id);
 const on = (id, handler) => $(id).addEventListener('click', handler);
 const store = {
@@ -116,7 +116,7 @@ function setLanguage(pref) {
     $(id).querySelectorAll('h3,p').forEach((node,i) => { node.textContent=t(keys[i]); });
   }
   $('privacyFiles').append(' ' + t('historyPrivacy'));
-  if (!staticMode) $('privacyFiles').append(' ' + t('visitPrivacy') + ' ' + t('previewPrivacy'));
+  if (!staticMode) $('privacyFiles').append(' ' + t('visitPrivacy') + ' ' + t('previewPrivacy') + ' ' + t('fullPrivacy'));
   $('publishLabel').querySelector('span').textContent = t('publish');
   theme(root.dataset.theme === 'dark');
   refreshLabels();
@@ -124,6 +124,7 @@ function setLanguage(pref) {
 
 // Repaint only text. Leave the player, link, focus, progress and blobs intact.
 function refreshLabels() {
+  $('fullLabel').querySelector('span').textContent = t('allowFull', {format:format.toUpperCase()});
   const loading = $('submit').disabled;
   const action = t(loading ? 'working' : 'resolve');
   $('submit').querySelector('span').textContent = action;
@@ -184,13 +185,16 @@ video.addEventListener('loadeddata', () => {
 const download = $('download');
 download.addEventListener('click', event => {
   if (staticMode || event.defaultPrevented || !status.file || !current || !download.hasAttribute('href')) return;
+  const shareFull = canShareFull();
+  // Reset consent after the browser has followed this particular download link.
+  if (shareFull) setTimeout(resetFullChoice, 0);
   if (!status.file.blobUrl) {
     // The attachment route counts completed responses itself.
     setTimeout(refreshDownloads, 1500);
     return;
   }
   const kind = format === 'gif' && $('small').checked ? 'small' : format;
-  refreshDownloads({ id: current.id, kind, size: status.file.info.size, publish: canPublish() });
+  refreshDownloads({ id: current.id, kind, size: status.file.info.size, publish: canPublish(), shareFull });
 });
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let current = null;
@@ -308,12 +312,24 @@ function message(text, error = false) {
 function canPublish() {
   return !$('publishLabel').hidden && $('publish').checked;
 }
+function canShareFull() {
+  return canPublish() && !$('fullLabel').hidden && $('shareFull').checked;
+}
 function setDownloadLink(file) {
-  download.href = file.blobUrl || file.info.path + '?download=1' + (canPublish() ? '&preview=1' : '');
+  download.href = file.blobUrl || file.info.path + '?download=1' +
+    (canPublish() ? '&preview=1' : '') + (canShareFull() ? '&shareFull=1' : '');
+}
+function resetFullChoice() {
+  $('shareFull').checked = false;
+  $('fullLabel').hidden = !canPublish();
+  if (status.file) setDownloadLink(status.file);
 }
 $('publish').checked = store.get('publish', 'on') === 'on';
 $('publish').addEventListener('change', () => {
   store.set('publish', $('publish').checked ? 'on' : 'off');
+  resetFullChoice();
+});
+$('shareFull').addEventListener('change', () => {
   if (status.file) setDownloadLink(status.file);
 });
 function enableDownload(file) {
@@ -353,6 +369,8 @@ async function selectFormat(next) {
   if (!current) return;
   status.file = status.percent = null;
   format = next;
+  resetFullChoice();
+  refreshLabels();
   const gif = format === 'gif';
   const compact = $('small').checked;
   const kind = gif && compact ? 'small' : next;
@@ -595,6 +613,19 @@ function setGalleryOpen(open) {
 setGalleryOpen(!reducedMotion.matches);
 on('activityToggle', () => setGalleryOpen($('recentDownloads').hidden));
 
+function galleryLink(item, full) {
+  const a = document.createElement('a');
+  const ext = full ? item.format : 'gif';
+  const caption = full ? t('saveFull', {format:ext.toUpperCase()}) : t('savePreview');
+  a.className = full ? 'save-full' : 'save-preview';
+  a.href = full ? '/api/shared/' + item.seq + '.' + ext : '/api/previews/' + item.seq + '.gif?download=1';
+  a.download = 'LoopDrop-' + item.seq + (full ? '' : '-preview') + '.' + ext;
+  a.title = caption + ' · ' + mb(full ? item.size : item.previewSize);
+  a.append(download.querySelector('.icon.download').cloneNode(true), caption);
+  a.addEventListener('click', () => setTimeout(refreshDownloads, 1500));
+  return a;
+}
+
 function renderDownloads() {
   if (!activity) return;
   const lang = document.documentElement.lang;
@@ -619,6 +650,8 @@ function renderDownloads() {
     time.dateTime = new Date(item.time).toISOString();
     time.textContent = date.format(item.time);
     row.append(img, badge, size, time);
+    if (item.shared) row.append(galleryLink(item, true));
+    row.append(galleryLink(item, false));
     return row;
   });
   $('recentDownloads').replaceChildren(...rows);
