@@ -1,0 +1,16 @@
+{
+  "name": "loopdrop",
+  "version": "1.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "repository": { "type": "git", "url": "git+https://github.com/arselanmoney/LoopDrop.git" },
+  "type": "module",
+  "description": "Save GIFs and MP4s from public X posts",
+  "engines": { "node": ">=22.14" },
+  "scripts": {
+    "start": "node server.mjs",
+    "build:static": "node build-static.mjs",
+    "test": "node --test test/*.test.mjs",
+    "check:live": "node test/live.mjs"
+  }
+}

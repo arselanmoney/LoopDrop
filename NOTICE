@@ -1,0 +1,20 @@
+LoopDrop
+Copyright (c) 2026 arselanmoney
+https://github.com/arselanmoney/LoopDrop
+
+LoopDrop is distributed under the GNU Affero General Public License,
+version 3.0. See LICENSE for the complete terms.
+
+The code license does not grant rights to third-party posts, media,
+trademarks, or sponsor assets. Download only content you are entitled
+to use. LoopDrop is an independent project, unaffiliated with X.
+
+External services and tools
+  FxTwitter / FxEmbed    https://github.com/FixTweet/FxTwitter
+  FFmpeg and FFprobe     https://ffmpeg.org/
+  Caddy                  https://caddyserver.com/
+  Shields.io             https://shields.io/
+
+FFmpeg and Caddy are separate programs. The server Dockerfile installs
+FFmpeg from Debian. The optional HTTPS setup uses the Caddy image.
+Their respective licenses apply to those programs.

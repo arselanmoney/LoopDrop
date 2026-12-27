@@ -1,0 +1,10 @@
+*
+!package.json
+!server.mjs
+!sample.mp4
+!public/
+!public/**
+!lib/
+!lib/**
+!test/
+!test/**
