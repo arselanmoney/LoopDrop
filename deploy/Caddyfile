@@ -1,0 +1,6 @@
+{$DOMAIN} {
+    encode gzip zstd
+    reverse_proxy app:3210 {
+        header_up X-Real-IP {remote_host}
+    }
+}
