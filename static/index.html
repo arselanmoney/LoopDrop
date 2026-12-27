@@ -325,9 +325,31 @@ footer { gap: 8px; display: grid; grid-template-columns: 1fr auto 1fr }
 footer button { grid-column: 3; justify-self: end }
 #visits { display: inline-flex; gap: 6px; align-items: center; color: var(--muted) }
 #visitCount { font-variant-numeric: tabular-nums; font-weight: 600 }
-#fullLabel { margin: -5px 2px 15px; font-size: .86rem; line-height: 1.5; color: var(--muted) }
-#shareFull { flex: none }
+#fullLabel { margin: -5px 2px 15px; align-items: flex-start; font-size: .86rem; line-height: 1.5; color: var(--muted) }
+#shareFull { flex: none; margin-top: 2px }
 #fullLabel:has(:checked) { color: var(--ink); font-weight: 600 }
+#shareHint { display: block; color: var(--muted); font-size: .79rem; font-weight: 400; margin-top: 2px }
+#fullLabel:not(:has(:checked)) #shareHint { display: none }
+.partner { margin-top: 26px; text-align: start }
+.partner a {
+  width: 100%; padding: 14px 18px; gap: 14px; border-radius: 17px;
+  border: 1px solid var(--line); background: var(--surface);
+  background: linear-gradient(110deg, var(--surface), color-mix(in srgb, var(--surface) 60%, var(--soft)));
+}
+.partner a:is(:hover,:focus-visible) { border-color: var(--blue); box-shadow: 0 5px 18px #36509014 }
+.partner img { flex: none; border-radius: 12px; background: #fff }
+.partner-copy { flex: 1; min-width: 0; font-size: .84rem; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere }
+.partner-heading { display: flex; gap: 4px 9px; align-items: center; flex-wrap: wrap; margin-bottom: 3px }
+.partner-heading strong { color: var(--ink); font-size: 1rem }
+#partnerTag { border: 1px solid var(--line); border-radius: 5px; font-weight: 500; padding: 0 5px }
+.partner .icon { color: var(--blue); width: 18px; height: 18px }
+@media (max-width: 680px) {
+  .partner { margin-top: 18px }
+  .partner a { padding: 12px; gap: 10px; align-items: flex-start }
+  .partner img { width: 36px; height: 36px; border-radius: 9px }
+  .partner .icon { margin-top: 3px; width: 16px; height: 16px }
+  .partner-copy { font-size: .8rem }
+}
 body:has(#activity:not([hidden])) main { padding-bottom: clamp(32px, 6vh, 60px) }
 #activity { width: min(100% - 48px, 760px); margin: 0 auto 28px; padding-top: 13px; border-top: 1px solid var(--line) }
 .activity-heading, .download-total { display: flex; align-items: center; gap: 7px }
@@ -538,7 +560,10 @@ SOFTWARE.
             <label id="smallLabel"><input id="small" type="checkbox">小体积</label>
             <span id="size" role="status"></span>
           </div>
-          <label id="fullLabel" hidden><input id="shareFull" type="checkbox" autocomplete="off"><span></span></label>
+          <label id="fullLabel" hidden>
+            <input id="shareFull" type="checkbox" checked autocomplete="off">
+            <span><span id="shareText"></span><small id="shareHint"></small></span>
+          </label>
           <div class="save-row">
             <a id="download" class="primary" download><svg class="icon download" aria-hidden="true"><use href="#i-download"/></svg><svg class="icon spinner" aria-hidden="true"><use href="#i-spinner"/></svg><span>下载 GIF</span></a>
             <button id="share" class="secondary" title="分享或保存到相册" hidden><svg class="icon share" aria-hidden="true"><use href="#i-share"/></svg><span>分享</span></button>
@@ -547,6 +572,16 @@ SOFTWARE.
           <button id="retry" hidden>重新生成</button>
         </div>
       </article>
+      <aside class="partner">
+        <a href="https://xbrain.win/" rel="sponsored noopener noreferrer" target="_blank">
+          <img src="data:image/webp;base64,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" alt="" width="46" height="46" decoding="async">
+          <span class="partner-copy">
+            <span class="partner-heading"><strong id="partnerName" dir="auto">xbrain商城</strong><small id="partnerTag">赞助商</small></span>
+            <span id="partnerOffer">ChatGPT Plus、Pro、Go 代充，Codex credits 充值及 Codex、Claude 登录验证技术支持</span>
+          </span>
+          <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg>
+        </a>
+      </aside>
       <noscript>请启用 JavaScript。Please enable JavaScript.</noscript>
     </section>
   </main>
@@ -1101,12 +1136,16 @@ const languages = {
 
 const translations = {
   "zh-CN": {
+    "partnerName": "xbrain商城",
+    "partnerTag": "赞助商",
+    "partnerOffer": "ChatGPT Plus、Pro、Go 代充，Codex credits 充值及 Codex、Claude 登录验证技术支持",
+    "shareHint": "仅自己保存，请在下载前取消勾选。",
     "saveFull": "保存完整 {format}",
     "allowFull": "公开分享本次下载的完整 {format}，允许他人保存",
-    "fullPrivacy": "勾选公开分享后，任何人都能保存你这次下载的完整文件。首页显示动图缩略图、格式、大小和时间。文件移出最近 10 条后，分享链接失效。",
+    "fullPrivacy": "公开分享默认开启，浏览器会记住你的选择。 勾选公开分享后，任何人都能保存你这次下载的完整文件。首页显示动图缩略图、格式、大小和时间。文件移出最近 10 条后，分享链接失效。",
     "downloads": "累计下载次数",
     "recentDownloads": "最近 10 条下载",
-    "noDownloads": "还没有人分享完整文件。下载时勾选「公开分享」，就能在这里分享给大家。",
+    "noDownloads": "暂时还没有公开分享的文件。",
     "github": "在 GitHub 上给 LoopDrop 点 Star",
     "visits": "累计独立 IP",
     "visitPrivacy": "同一公网 IP 只计一次。访客统计表只保存带密钥的 IP 摘要。",
@@ -1199,12 +1238,16 @@ const translations = {
     "tools": "服务器缺少 FFmpeg 或 FFprobe，请联系站点管理员。"
   },
   "zh-TW": {
+    "partnerName": "xbrain商城",
+    "partnerTag": "贊助商",
+    "partnerOffer": "ChatGPT Plus、Pro、Go 代儲，Codex credits 儲值及 Codex、Claude 登入驗證技術支援",
+    "shareHint": "若只想自己儲存，請在下載前取消勾選。",
     "saveFull": "儲存完整 {format}",
     "allowFull": "公開分享本次下載的完整 {format}，允許他人儲存",
-    "fullPrivacy": "勾選公開分享後，任何人都能儲存這次下載的完整檔案。首頁顯示動圖縮圖、格式、大小和時間。檔案移出最近 10 筆後，連結失效。",
+    "fullPrivacy": "公開分享預設開啟，瀏覽器會記住你的選擇。 勾選公開分享後，任何人都能儲存這次下載的完整檔案。首頁顯示動圖縮圖、格式、大小和時間。檔案移出最近 10 筆後，連結失效。",
     "downloads": "累計下載次數",
     "recentDownloads": "最近 10 筆下載",
-    "noDownloads": "尚無人分享完整檔案。下載時勾選「公開分享」即可分享。",
+    "noDownloads": "暫時還沒有公開分享的檔案。",
     "github": "在 GitHub 上為 LoopDrop 加星",
     "visits": "累計不重複 IP",
     "visitPrivacy": "每個公用 IP 只計一次。訪客統計表只儲存以密鑰計算的 IP 摘要。",
@@ -1297,12 +1340,16 @@ const translations = {
     "tools": "伺服器缺少 FFmpeg 或 FFprobe，請聯絡管理員。"
   },
   "en": {
+    "partnerName": "xbrain Store",
+    "partnerTag": "Sponsor",
+    "partnerOffer": "ChatGPT Plus, Pro, Go and Codex credit top-ups. Sign-in support for Codex and Claude.",
+    "shareHint": "Uncheck before downloading to keep it private.",
     "saveFull": "Save full {format}",
     "allowFull": "Publicly share this full {format} so others can save it",
-    "fullPrivacy": "If you opt in, anyone can save the exact file you download. The homepage shows a thumbnail, format, size and time. The link expires when the file leaves the latest 10 shares.",
+    "fullPrivacy": "Public sharing is on by default. Your browser remembers your choice. When sharing is enabled, anyone can save the exact file you download. The homepage shows a thumbnail, format, size and time. The link expires when the file leaves the latest 10 shares.",
     "downloads": "Total downloads",
     "recentDownloads": "Last 10 downloads",
-    "noDownloads": "No full files shared yet. Select public sharing when you download to add one here.",
+    "noDownloads": "No public files have been shared yet.",
     "github": "Star LoopDrop on GitHub",
     "visits": "Unique IPs",
     "visitPrivacy": "Each public IP counts once. The visitor table stores only a keyed hash of the IP address.",
@@ -1395,9 +1442,13 @@ const translations = {
     "tools": "The server needs FFmpeg and FFprobe. Contact the site owner."
   },
   "ja": {
+    "partnerName": "xbrain Store",
+    "partnerTag": "スポンサー",
+    "partnerOffer": "ChatGPT Plus・Pro・Go と Codex クレジットの購入代行、Codex・Claude のログイン認証サポート",
+    "shareHint": "公開しない場合はダウンロード前にチェックを外してください。",
     "saveFull": "完全版{format}を保存",
     "allowFull": "今回の{format}全体を他の人が保存できるようにする",
-    "fullPrivacy": "共有を選択すると、誰でもファイル全体を保存できます。トップページにサムネイル、形式、サイズ、時刻が表示され、最新10件から外れるとリンクは無効になります。",
+    "fullPrivacy": "公開共有は初期設定でオンです。選択はブラウザに保存されます。 共有を選択すると、誰でもファイル全体を保存できます。トップページにサムネイル、形式、サイズ、時刻が表示され、最新10件から外れるとリンクは無効になります。",
     "downloads": "累計ダウンロード数",
     "recentDownloads": "最近のダウンロード10件",
     "noDownloads": "まだファイルは共有されていません。",
@@ -1493,9 +1544,13 @@ const translations = {
     "tools": "サーバーに FFmpeg または FFprobe がありません。管理者にご連絡ください。"
   },
   "ko": {
+    "partnerName": "xbrain Store",
+    "partnerTag": "스폰서",
+    "partnerOffer": "ChatGPT Plus, Pro, Go 및 Codex 크레딧 충전과 Codex, Claude 로그인 인증 지원",
+    "shareHint": "공개하지 않으려면 다운로드 전에 선택을 해제하세요.",
     "saveFull": "전체 {format} 저장",
     "allowFull": "이번 다운로드의 전체 {format} 저장 허용",
-    "fullPrivacy": "공유를 선택하면 누구나 전체 파일을 저장할 수 있습니다. 홈에 미리보기, 형식, 크기와 시간이 표시되며 최근 공유 10건에서 제외되면 링크가 만료됩니다.",
+    "fullPrivacy": "공개 공유는 기본으로 켜져 있습니다. 브라우저가 선택을 기억합니다. 공유를 선택하면 누구나 전체 파일을 저장할 수 있습니다. 홈에 미리보기, 형식, 크기와 시간이 표시되며 최근 공유 10건에서 제외되면 링크가 만료됩니다.",
     "downloads": "총 다운로드 수",
     "recentDownloads": "최근 다운로드 10건",
     "noDownloads": "아직 공유된 파일이 없습니다.",
@@ -1591,9 +1646,13 @@ const translations = {
     "tools": "서버에 FFmpeg 또는 FFprobe가 없습니다. 관리자에게 문의하세요."
   },
   "es": {
+    "partnerName": "xbrain Store",
+    "partnerTag": "Patrocinador",
+    "partnerOffer": "Recargas de ChatGPT Plus, Pro, Go y créditos de Codex. Ayuda para acceder a Codex y Claude.",
+    "shareHint": "Desmarca la casilla antes de descargar para no compartirlo.",
     "saveFull": "Guardar {format} completo",
     "allowFull": "Permitir que otros guarden el {format} completo de esta descarga",
-    "fullPrivacy": "Si decides compartirlo, cualquiera podrá guardar el archivo completo. La portada muestra una miniatura, el formato, el tamaño y la hora. El enlace caduca cuando el archivo sale de los 10 últimos compartidos.",
+    "fullPrivacy": "Se comparte públicamente por defecto. El navegador recuerda tu elección. Si decides compartirlo, cualquiera podrá guardar el archivo completo. La portada muestra una miniatura, el formato, el tamaño y la hora. El enlace caduca cuando el archivo sale de los 10 últimos compartidos.",
     "downloads": "Descargas totales",
     "recentDownloads": "Últimas 10 descargas",
     "noDownloads": "Aún no se han compartido archivos completos.",
@@ -1689,9 +1748,13 @@ const translations = {
     "tools": "Falta FFmpeg o FFprobe en el servidor. Avisa al administrador."
   },
   "fr": {
+    "partnerName": "xbrain Store",
+    "partnerTag": "Sponsor",
+    "partnerOffer": "Recharges ChatGPT Plus, Pro, Go et crédits Codex. Aide à la connexion à Codex et Claude.",
+    "shareHint": "Décochez avant de télécharger pour garder le fichier privé.",
     "saveFull": "Enregistrer le {format} complet",
     "allowFull": "Autoriser les autres à enregistrer ce {format} complet",
-    "fullPrivacy": "Si vous activez le partage, tout le monde peut enregistrer le fichier complet. La page d’accueil affiche une miniature, le format, la taille et l’heure. Le lien expire dès que le fichier quitte les 10 derniers partages.",
+    "fullPrivacy": "Le partage public est activé par défaut. Le navigateur mémorise votre choix. Si vous activez le partage, tout le monde peut enregistrer le fichier complet. La page d’accueil affiche une miniature, le format, la taille et l’heure. Le lien expire dès que le fichier quitte les 10 derniers partages.",
     "downloads": "Total des téléchargements",
     "recentDownloads": "10 derniers téléchargements",
     "noDownloads": "Aucun fichier complet partagé pour le moment.",
@@ -1787,9 +1850,13 @@ const translations = {
     "tools": "FFmpeg ou FFprobe manque sur le serveur. Contactez l’administrateur."
   },
   "de": {
+    "partnerName": "xbrain Store",
+    "partnerTag": "Sponsor",
+    "partnerOffer": "ChatGPT Plus, Pro, Go und Codex-Guthaben aufladen. Anmeldehilfe für Codex und Claude.",
+    "shareHint": "Für einen privaten Download das Häkchen entfernen.",
     "saveFull": "Ganzes {format} speichern",
     "allowFull": "Anderen das Speichern der vollständigen {format}-Datei erlauben",
-    "fullPrivacy": "Wenn du die Freigabe aktivierst, können alle die vollständige Datei speichern. Die Startseite zeigt Vorschaubild, Format, Größe und Uhrzeit. Der Link gilt nur für die letzten 10 Freigaben.",
+    "fullPrivacy": "Öffentliches Teilen ist standardmäßig aktiv. Dein Browser merkt sich deine Wahl. Wenn du die Freigabe aktivierst, können alle die vollständige Datei speichern. Die Startseite zeigt Vorschaubild, Format, Größe und Uhrzeit. Der Link gilt nur für die letzten 10 Freigaben.",
     "downloads": "Downloads insgesamt",
     "recentDownloads": "Letzte 10 Downloads",
     "noDownloads": "Noch keine vollständigen Dateien geteilt.",
@@ -1885,9 +1952,13 @@ const translations = {
     "tools": "FFmpeg oder FFprobe fehlt. Wende dich an den Betreiber."
   },
   "pt": {
+    "partnerName": "xbrain Store",
+    "partnerTag": "Patrocinador",
+    "partnerOffer": "Recargas de ChatGPT Plus, Pro, Go e créditos do Codex. Ajuda para entrar no Codex e no Claude.",
+    "shareHint": "Desmarque antes de baixar para manter o arquivo privado.",
     "saveFull": "Salvar {format} completo",
     "allowFull": "Permitir que outras pessoas salvem o {format} completo deste download",
-    "fullPrivacy": "Se optar por compartilhar, qualquer pessoa poderá salvar o arquivo completo. A página inicial mostra miniatura, formato, tamanho e hora. O link expira quando o arquivo sai dos 10 compartilhamentos mais recentes.",
+    "fullPrivacy": "O compartilhamento público vem ativado. O navegador lembra sua escolha. Se optar por compartilhar, qualquer pessoa poderá salvar o arquivo completo. A página inicial mostra miniatura, formato, tamanho e hora. O link expira quando o arquivo sai dos 10 compartilhamentos mais recentes.",
     "downloads": "Total de downloads",
     "recentDownloads": "Últimos 10 downloads",
     "noDownloads": "Ainda não há arquivos completos compartilhados.",
@@ -1983,9 +2054,13 @@ const translations = {
     "tools": "FFmpeg ou FFprobe não está disponível. Fale com o administrador."
   },
   "it": {
+    "partnerName": "xbrain Store",
+    "partnerTag": "Sponsor",
+    "partnerOffer": "Ricariche ChatGPT Plus, Pro, Go e crediti Codex. Assistenza per l’accesso a Codex e Claude.",
+    "shareHint": "Deseleziona prima di scaricare per mantenere il file privato.",
     "saveFull": "Salva {format} completo",
     "allowFull": "Consenti ad altri di salvare il {format} completo di questo download",
-    "fullPrivacy": "Se attivi la condivisione, chiunque può salvare il file completo. La pagina iniziale mostra miniatura, formato, dimensioni e ora. Il link scade quando il file esce dalle ultime 10 condivisioni.",
+    "fullPrivacy": "La condivisione pubblica è attiva per impostazione predefinita. Il browser ricorda la scelta. Se attivi la condivisione, chiunque può salvare il file completo. La pagina iniziale mostra miniatura, formato, dimensioni e ora. Il link scade quando il file esce dalle ultime 10 condivisioni.",
     "downloads": "Download totali",
     "recentDownloads": "Ultimi 10 download",
     "noDownloads": "Nessun file completo condiviso finora.",
@@ -2081,9 +2156,13 @@ const translations = {
     "tools": "Sul server manca FFmpeg o FFprobe. Contatta il gestore."
   },
   "nl": {
+    "partnerName": "xbrain Store",
+    "partnerTag": "Sponsor",
+    "partnerOffer": "ChatGPT Plus, Pro, Go en Codex-tegoed opwaarderen. Inloghulp voor Codex en Claude.",
+    "shareHint": "Vink dit uit voor het downloaden om het bestand privé te houden.",
     "saveFull": "Volledige {format} opslaan",
     "allowFull": "Anderen dit volledige {format}-bestand laten opslaan",
-    "fullPrivacy": "Als je delen inschakelt, kan iedereen het volledige bestand opslaan. De startpagina toont een miniatuur, formaat, grootte en tijd. De link verloopt zodra het bestand buiten de 10 laatst gedeelde bestanden valt.",
+    "fullPrivacy": "Openbaar delen staat standaard aan. Je browser onthoudt je keuze. Als je delen inschakelt, kan iedereen het volledige bestand opslaan. De startpagina toont een miniatuur, formaat, grootte en tijd. De link verloopt zodra het bestand buiten de 10 laatst gedeelde bestanden valt.",
     "downloads": "Totaal gedownload",
     "recentDownloads": "Laatste 10 downloads",
     "noDownloads": "Er zijn nog geen volledige bestanden gedeeld.",
@@ -2179,9 +2258,13 @@ const translations = {
     "tools": "FFmpeg of FFprobe ontbreekt op de server. Neem contact op met de beheerder."
   },
   "ru": {
+    "partnerName": "xbrain Store",
+    "partnerTag": "Спонсор",
+    "partnerOffer": "Пополнение ChatGPT Plus, Pro, Go и кредитов Codex. Помощь со входом в Codex и Claude.",
+    "shareHint": "Снимите флажок перед скачиванием, чтобы не публиковать файл.",
     "saveFull": "Скачать весь {format}",
     "allowFull": "Разрешить другим сохранить этот {format} целиком",
-    "fullPrivacy": "Если вы включите общий доступ, любой сможет сохранить файл целиком. На главной странице видны миниатюра, формат, размер и время. Ссылка действует, пока файл входит в число 10 последних публикаций.",
+    "fullPrivacy": "Публикация включена по умолчанию. Браузер запоминает ваш выбор. Если вы включите общий доступ, любой сможет сохранить файл целиком. На главной странице видны миниатюра, формат, размер и время. Ссылка действует, пока файл входит в число 10 последних публикаций.",
     "downloads": "Всего скачиваний",
     "recentDownloads": "Последние 10 скачиваний",
     "noDownloads": "Пока никто не поделился полным файлом.",
@@ -2277,9 +2360,13 @@ const translations = {
     "tools": "На сервере нет FFmpeg или FFprobe. Свяжитесь с администратором."
   },
   "tr": {
+    "partnerName": "xbrain Store",
+    "partnerTag": "Sponsor",
+    "partnerOffer": "ChatGPT Plus, Pro, Go ve Codex kredisi yükleme. Codex ve Claude için oturum açma desteği.",
+    "shareHint": "Gizli tutmak için indirmeden önce işareti kaldırın.",
     "saveFull": "Tam {format} kaydet",
     "allowFull": "Başkaları bu {format} dosyasının tamamını kaydedebilsin",
-    "fullPrivacy": "Paylaşmayı seçerseniz herkes dosyanın tamamını kaydedebilir. Ana sayfada küçük resim, biçim, boyut ve saat görünür. Dosya son 10 paylaşımdan çıktığında bağlantı geçersiz olur.",
+    "fullPrivacy": "Herkese açık paylaşım varsayılan olarak açıktır. Tarayıcı seçiminizi hatırlar. Paylaşmayı seçerseniz herkes dosyanın tamamını kaydedebilir. Ana sayfada küçük resim, biçim, boyut ve saat görünür. Dosya son 10 paylaşımdan çıktığında bağlantı geçersiz olur.",
     "downloads": "Toplam indirme",
     "recentDownloads": "Son 10 indirme",
     "noDownloads": "Henüz tam dosya paylaşılmadı.",
@@ -2375,9 +2462,13 @@ const translations = {
     "tools": "Sunucuda FFmpeg veya FFprobe eksik. Yöneticiye bildirin."
   },
   "ar": {
+    "partnerName": "xbrain Store",
+    "partnerTag": "الراعي",
+    "partnerOffer": "شحن ChatGPT Plus وPro وGo وأرصدة Codex ودعم تسجيل الدخول إلى Codex وClaude.",
+    "shareHint": "أزل العلامة قبل التنزيل لإبقاء الملف خاصًا.",
     "saveFull": "حفظ {format} كاملًا",
     "allowFull": "السماح للآخرين بحفظ ملف {format} الكامل لهذا التنزيل",
-    "fullPrivacy": "إذا اخترت المشاركة، يمكن لأي شخص حفظ الملف كاملًا. تعرض الصفحة الرئيسية صورة مصغرة والتنسيق والحجم والوقت. تنتهي صلاحية الرابط عند خروج الملف من آخر 10 مشاركات.",
+    "fullPrivacy": "المشاركة العامة مفعّلة افتراضيًا. يحفظ المتصفح اختيارك. إذا اخترت المشاركة، يمكن لأي شخص حفظ الملف كاملًا. تعرض الصفحة الرئيسية صورة مصغرة والتنسيق والحجم والوقت. تنتهي صلاحية الرابط عند خروج الملف من آخر 10 مشاركات.",
     "downloads": "إجمالي التنزيلات",
     "recentDownloads": "آخر 10 تنزيلات",
     "noDownloads": "لم يشارك أحد ملفًا كاملًا بعد.",
@@ -2473,9 +2564,13 @@ const translations = {
     "tools": "يفتقد الخادم FFmpeg أو FFprobe. تواصل مع مسؤول الموقع."
   },
   "hi": {
+    "partnerName": "xbrain Store",
+    "partnerTag": "प्रायोजक",
+    "partnerOffer": "ChatGPT Plus, Pro, Go और Codex क्रेडिट का रिचार्ज। Codex और Claude में साइन इन के लिए सहायता।",
+    "shareHint": "फ़ाइल निजी रखने के लिए डाउनलोड से पहले टिक हटाएँ।",
     "saveFull": "पूरा {format} सहेजें",
     "allowFull": "दूसरों को इस बार पूरी {format} फ़ाइल सहेजने दें",
-    "fullPrivacy": "अगर आप साझा करना चुनते हैं, तो कोई भी पूरी फ़ाइल सहेज सकता है। होम पेज पर थंबनेल, फ़ॉर्मैट, आकार और समय दिखते हैं। फ़ाइल के पिछली 10 साझा फ़ाइलों की सूची से हटते ही लिंक काम करना बंद कर देता है।",
+    "fullPrivacy": "सार्वजनिक साझाकरण डिफ़ॉल्ट रूप से चालू है। ब्राउज़र आपका चुनाव याद रखता है। अगर आप साझा करना चुनते हैं, तो कोई भी पूरी फ़ाइल सहेज सकता है। होम पेज पर थंबनेल, फ़ॉर्मैट, आकार और समय दिखते हैं। फ़ाइल के पिछली 10 साझा फ़ाइलों की सूची से हटते ही लिंक काम करना बंद कर देता है।",
     "downloads": "कुल डाउनलोड",
     "recentDownloads": "पिछले 10 डाउनलोड",
     "noDownloads": "अभी तक कोई पूरी फ़ाइल साझा नहीं की गई है।",
@@ -2571,9 +2666,13 @@ const translations = {
     "tools": "सर्वर पर FFmpeg या FFprobe नहीं है। व्यवस्थापक से संपर्क करें।"
   },
   "id": {
+    "partnerName": "xbrain Store",
+    "partnerTag": "Sponsor",
+    "partnerOffer": "Isi ulang ChatGPT Plus, Pro, Go dan kredit Codex. Bantuan masuk ke Codex dan Claude.",
+    "shareHint": "Hapus centang sebelum mengunduh agar file tetap pribadi.",
     "saveFull": "Simpan {format} penuh",
     "allowFull": "Izinkan orang lain menyimpan {format} lengkap dari unduhan ini",
-    "fullPrivacy": "Jika Anda memilih untuk berbagi, siapa pun dapat menyimpan file lengkap. Beranda menampilkan gambar mini, format, ukuran, dan waktu. Tautan kedaluwarsa saat file keluar dari daftar 10 file terakhir yang dibagikan.",
+    "fullPrivacy": "Berbagi publik aktif secara default. Browser mengingat pilihan Anda. Jika Anda memilih untuk berbagi, siapa pun dapat menyimpan file lengkap. Beranda menampilkan gambar mini, format, ukuran, dan waktu. Tautan kedaluwarsa saat file keluar dari daftar 10 file terakhir yang dibagikan.",
     "downloads": "Total unduhan",
     "recentDownloads": "10 unduhan terbaru",
     "noDownloads": "Belum ada file lengkap yang dibagikan.",
@@ -2669,9 +2768,13 @@ const translations = {
     "tools": "FFmpeg atau FFprobe tidak tersedia di server. Hubungi pengelola."
   },
   "th": {
+    "partnerName": "xbrain Store",
+    "partnerTag": "ผู้สนับสนุน",
+    "partnerOffer": "เติมเงิน ChatGPT Plus, Pro, Go และเครดิต Codex พร้อมช่วยยืนยันการเข้าสู่ระบบ Codex และ Claude",
+    "shareHint": "หากไม่ต้องการแชร์ ให้เอาเครื่องหมายถูกออกก่อนดาวน์โหลด",
     "saveFull": "บันทึก {format} เต็ม",
     "allowFull": "อนุญาตให้ผู้อื่นบันทึกไฟล์ {format} เต็มในการดาวน์โหลดครั้งนี้",
-    "fullPrivacy": "หากคุณเลือกแชร์ ทุกคนจะบันทึกไฟล์ฉบับเต็มได้ หน้าแรกจะแสดงภาพตัวอย่าง รูปแบบ ขนาด และเวลา ลิงก์จะหมดอายุเมื่อไฟล์ออกจากรายการแชร์ 10 รายการล่าสุด",
+    "fullPrivacy": "การแชร์แบบสาธารณะเปิดไว้ตามค่าเริ่มต้น เบราว์เซอร์จะจำตัวเลือกของคุณ หากคุณเลือกแชร์ ทุกคนจะบันทึกไฟล์ฉบับเต็มได้ หน้าแรกจะแสดงภาพตัวอย่าง รูปแบบ ขนาด และเวลา ลิงก์จะหมดอายุเมื่อไฟล์ออกจากรายการแชร์ 10 รายการล่าสุด",
     "downloads": "ยอดดาวน์โหลดทั้งหมด",
     "recentDownloads": "10 รายการล่าสุด",
     "noDownloads": "ยังไม่มีใครแชร์ไฟล์ฉบับเต็ม",
@@ -2767,9 +2870,13 @@ const translations = {
     "tools": "เซิร์ฟเวอร์ไม่มี FFmpeg หรือ FFprobe โปรดติดต่อผู้ดูแล"
   },
   "vi": {
+    "partnerName": "xbrain Store",
+    "partnerTag": "Nhà tài trợ",
+    "partnerOffer": "Nạp ChatGPT Plus, Pro, Go và tín dụng Codex. Hỗ trợ đăng nhập Codex và Claude.",
+    "shareHint": "Bỏ chọn trước khi tải nếu bạn muốn giữ tệp riêng tư.",
     "saveFull": "Lưu {format} đầy đủ",
     "allowFull": "Cho phép người khác lưu toàn bộ {format} của lượt tải này",
-    "fullPrivacy": "Nếu bạn chọn chia sẻ, bất kỳ ai cũng có thể lưu toàn bộ tệp. Trang chủ hiển thị hình thu nhỏ, định dạng, kích thước và thời gian. Liên kết hết hạn khi tệp không còn trong 10 lượt chia sẻ mới nhất.",
+    "fullPrivacy": "Chia sẻ công khai được bật mặc định. Trình duyệt ghi nhớ lựa chọn của bạn. Nếu bạn chọn chia sẻ, bất kỳ ai cũng có thể lưu toàn bộ tệp. Trang chủ hiển thị hình thu nhỏ, định dạng, kích thước và thời gian. Liên kết hết hạn khi tệp không còn trong 10 lượt chia sẻ mới nhất.",
     "downloads": "Tổng lượt tải",
     "recentDownloads": "10 lượt tải gần đây",
     "noDownloads": "Chưa có tệp đầy đủ nào được chia sẻ.",
@@ -2977,6 +3084,7 @@ function setLanguage(pref) {
   label(document.querySelector('.brand'), 'LoopDrop');
   label(document.querySelector('nav'), 'LoopDrop');
   label($('github'), t('github'), true);
+  for (const key of ['partnerName', 'partnerTag', 'partnerOffer', 'shareHint']) $(key).textContent = t(key);
   renderVisits();
   renderDownloads();
   $('languageName').textContent = languages[code];
@@ -3051,7 +3159,7 @@ function setLanguage(pref) {
 
 // Repaint only text. Leave the player, link, focus, progress and blobs intact.
 function refreshLabels() {
-  $('fullLabel').querySelector('span').textContent = t('allowFull', {format:format.toUpperCase()});
+  $('shareText').textContent = t('allowFull', {format:format.toUpperCase()});
   const loading = $('submit').disabled;
   const action = t(loading ? 'working' : 'resolve');
   $('submit').querySelector('span').textContent = action;
@@ -3113,8 +3221,6 @@ const download = $('download');
 download.addEventListener('click', event => {
   if (staticMode || event.defaultPrevented || !status.file || !current || !download.hasAttribute('href')) return;
   const shareFull = canShareFull();
-  // Reset consent after the browser has followed this particular download link.
-  if (shareFull) setTimeout(resetFullChoice, 0);
   if (!status.file.blobUrl) {
     // The attachment route counts completed responses itself.
     setTimeout(refreshDownloads, 1500);
@@ -3243,11 +3349,15 @@ function setDownloadLink(file) {
   download.href = file.blobUrl || file.info.path + '?download=1' +
     (canShareFull() ? '&preview=1&shareFull=1' : '');
 }
-function resetFullChoice() {
-  $('shareFull').checked = false;
-  if (status.file) setDownloadLink(status.file);
-}
+// Keep opt-outs from the earlier preview gallery when no newer choice exists.
+$('shareFull').checked = store.get('shareFull', store.get('publish', 'on')) === 'on';
 $('shareFull').addEventListener('change', () => {
+  store.set('shareFull', $('shareFull').checked ? 'on' : 'off');
+  if (status.file) setDownloadLink(status.file);
+});
+window.addEventListener('storage', event => {
+  if (event.key !== 'loopdrop.shareFull' || event.newValue === null) return;
+  $('shareFull').checked = event.newValue === 'on';
   if (status.file) setDownloadLink(status.file);
 });
 function enableDownload(file) {
@@ -3287,7 +3397,6 @@ async function selectFormat(next) {
   if (!current) return;
   status.file = status.percent = null;
   format = next;
-  resetFullChoice();
   refreshLabels();
   const gif = format === 'gif';
   const compact = $('small').checked;

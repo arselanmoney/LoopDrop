@@ -17,7 +17,8 @@ let html = (await read('public/index.html'))
   .replace('  <script type="module" src="/app.js" blocking="render"></script>', '');
 html = html.replaceAll('"/logo.svg"', '"' + await embed('public/logo.svg','image/svg+xml') + '"')
   .replace('"/apple-touch-icon.png"', '"' + await embed('public/apple-touch-icon.png','image/png') + '"')
-  .replace('"/folder.webp"', '"' + await embed('public/folder.webp','image/webp') + '"');
+  .replace('"/folder.webp"', '"' + await embed('public/folder.webp','image/webp') + '"')
+  .replace('"/xbrain.webp"', '"' + await embed('public/xbrain.webp','image/webp') + '"');
 
 const parts = await Promise.all(['lib/source.mjs','public/encoder.js','public/browser.js'].map(read));
 const shared = parts.map(code => code.replace(/^import .*?;\s*$/gm,'').replace(/^export /gm,'')).join('\n');

@@ -346,6 +346,17 @@ test('full HTTP handler: injected upstream, actual MP4, real conversion, seek, s
   assert.equal((await call('/api/gif',{id:a.json.id})).status,410);
 });
 
+test('the sponsor uses a local WebP and a separate, labeled external link', async () => {
+  const call = endpoint({});
+  const page = (await call('/')).data.toString();
+  assert.match(page, /href="https:\/\/xbrain\.win\/" rel="sponsored noopener noreferrer" target="_blank"/);
+  assert.match(page, /id="partnerTag">赞助商</);
+  assert.match(page, /src="\/xbrain\.webp"/);
+  const logo = await call('/xbrain.webp');
+  assert.equal(logo.headers['Content-Type'],'image/webp');
+  assert.equal(logo.data.subarray(8,12).toString(),'WEBP');
+});
+
 test('demo, site assets, invalid requests, cross-origin guards and rate limit',async t=>{
   const service = createService({request:()=>assert.fail('offline demo must not fetch')});
   t.after(()=>service.close());

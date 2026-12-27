@@ -314,9 +314,31 @@ footer { gap: 8px; display: grid; grid-template-columns: 1fr auto 1fr }
 footer button { grid-column: 3; justify-self: end }
 #visits { display: inline-flex; gap: 6px; align-items: center; color: var(--muted) }
 #visitCount { font-variant-numeric: tabular-nums; font-weight: 600 }
-#fullLabel { margin: -5px 2px 15px; font-size: .86rem; line-height: 1.5; color: var(--muted) }
-#shareFull { flex: none }
+#fullLabel { margin: -5px 2px 15px; align-items: flex-start; font-size: .86rem; line-height: 1.5; color: var(--muted) }
+#shareFull { flex: none; margin-top: 2px }
 #fullLabel:has(:checked) { color: var(--ink); font-weight: 600 }
+#shareHint { display: block; color: var(--muted); font-size: .79rem; font-weight: 400; margin-top: 2px }
+#fullLabel:not(:has(:checked)) #shareHint { display: none }
+.partner { margin-top: 26px; text-align: start }
+.partner a {
+  width: 100%; padding: 14px 18px; gap: 14px; border-radius: 17px;
+  border: 1px solid var(--line); background: var(--surface);
+  background: linear-gradient(110deg, var(--surface), color-mix(in srgb, var(--surface) 60%, var(--soft)));
+}
+.partner a:is(:hover,:focus-visible) { border-color: var(--blue); box-shadow: 0 5px 18px #36509014 }
+.partner img { flex: none; border-radius: 12px; background: #fff }
+.partner-copy { flex: 1; min-width: 0; font-size: .84rem; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere }
+.partner-heading { display: flex; gap: 4px 9px; align-items: center; flex-wrap: wrap; margin-bottom: 3px }
+.partner-heading strong { color: var(--ink); font-size: 1rem }
+#partnerTag { border: 1px solid var(--line); border-radius: 5px; font-weight: 500; padding: 0 5px }
+.partner .icon { color: var(--blue); width: 18px; height: 18px }
+@media (max-width: 680px) {
+  .partner { margin-top: 18px }
+  .partner a { padding: 12px; gap: 10px; align-items: flex-start }
+  .partner img { width: 36px; height: 36px; border-radius: 9px }
+  .partner .icon { margin-top: 3px; width: 16px; height: 16px }
+  .partner-copy { font-size: .8rem }
+}
 body:has(#activity:not([hidden])) main { padding-bottom: clamp(32px, 6vh, 60px) }
 #activity { width: min(100% - 48px, 760px); margin: 0 auto 28px; padding-top: 13px; border-top: 1px solid var(--line) }
 .activity-heading, .download-total { display: flex; align-items: center; gap: 7px }

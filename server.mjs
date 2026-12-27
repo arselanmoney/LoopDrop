@@ -19,6 +19,7 @@ const assets = new Map([
   ['/encoder.js', ['encoder.js', 'text/javascript; charset=utf-8']],
   ['/logo.svg', ['logo.svg', 'image/svg+xml']],
   ['/folder.webp', ['folder.webp', 'image/webp']],
+  ['/xbrain.webp', ['xbrain.webp', 'image/webp']],
   ['/apple-touch-icon.png', ['apple-touch-icon.png', 'image/png']]
 ]);
 const policy = {

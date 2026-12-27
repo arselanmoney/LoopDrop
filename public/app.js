@@ -1,4 +1,4 @@
-import { languages, isLanguage, chooseLanguage, translate, localFormats } from './i18n.js?v=7';
+import { languages, isLanguage, chooseLanguage, translate, localFormats } from './i18n.js?v=8';
 const $ = id => document.getElementById(id);
 const on = (id, handler) => $(id).addEventListener('click', handler);
 const store = {
@@ -49,6 +49,7 @@ function setLanguage(pref) {
   label(document.querySelector('.brand'), 'LoopDrop');
   label(document.querySelector('nav'), 'LoopDrop');
   label($('github'), t('github'), true);
+  for (const key of ['partnerName', 'partnerTag', 'partnerOffer', 'shareHint']) $(key).textContent = t(key);
   renderVisits();
   renderDownloads();
   $('languageName').textContent = languages[code];
@@ -123,7 +124,7 @@ function setLanguage(pref) {
 
 // Repaint only text. Leave the player, link, focus, progress and blobs intact.
 function refreshLabels() {
-  $('fullLabel').querySelector('span').textContent = t('allowFull', {format:format.toUpperCase()});
+  $('shareText').textContent = t('allowFull', {format:format.toUpperCase()});
   const loading = $('submit').disabled;
   const action = t(loading ? 'working' : 'resolve');
   $('submit').querySelector('span').textContent = action;
@@ -185,8 +186,6 @@ const download = $('download');
 download.addEventListener('click', event => {
   if (staticMode || event.defaultPrevented || !status.file || !current || !download.hasAttribute('href')) return;
   const shareFull = canShareFull();
-  // Reset consent after the browser has followed this particular download link.
-  if (shareFull) setTimeout(resetFullChoice, 0);
   if (!status.file.blobUrl) {
     // The attachment route counts completed responses itself.
     setTimeout(refreshDownloads, 1500);
@@ -315,11 +314,15 @@ function setDownloadLink(file) {
   download.href = file.blobUrl || file.info.path + '?download=1' +
     (canShareFull() ? '&preview=1&shareFull=1' : '');
 }
-function resetFullChoice() {
-  $('shareFull').checked = false;
-  if (status.file) setDownloadLink(status.file);
-}
+// Keep opt-outs from the earlier preview gallery when no newer choice exists.
+$('shareFull').checked = store.get('shareFull', store.get('publish', 'on')) === 'on';
 $('shareFull').addEventListener('change', () => {
+  store.set('shareFull', $('shareFull').checked ? 'on' : 'off');
+  if (status.file) setDownloadLink(status.file);
+});
+window.addEventListener('storage', event => {
+  if (event.key !== 'loopdrop.shareFull' || event.newValue === null) return;
+  $('shareFull').checked = event.newValue === 'on';
   if (status.file) setDownloadLink(status.file);
 });
 function enableDownload(file) {
@@ -359,7 +362,6 @@ async function selectFormat(next) {
   if (!current) return;
   status.file = status.percent = null;
   format = next;
-  resetFullChoice();
   refreshLabels();
   const gif = format === 'gif';
   const compact = $('small').checked;
