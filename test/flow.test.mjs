@@ -10,6 +10,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { createService } from '../lib/service.mjs';
 import { createHandler } from '../server.mjs';
 import { createCounter } from '../lib/visits.mjs';
+import { refreshPreviews } from '../lib/refresh-previews.mjs';
 import { groupLegacy } from '../lib/group-legacy.mjs';
 import { rankClips } from '../public/ranking.js';
 import { adminAccess } from '../lib/admin.mjs';
@@ -537,6 +538,53 @@ test('a source keeps separate GIF and MP4 counts through replacements, eviction 
   assert.ok(!JSON.stringify(c.downloads()).includes('clip'));
 });
 
+// Inspect the actual WebP container. Older FFprobe builds cannot read ANMF.
+function assertLoop(data, seconds) {
+  const bytes=Buffer.from(data);
+  assert.equal(bytes.toString('ascii',8,12),'WEBP');
+  assert.equal(bytes.readUInt32LE(4)+8,bytes.length);
+  assert.ok(bytes.length<=2*1024*1024);
+  let duration=0, loop, width, height;
+  for(let i=12;i+8<=bytes.length;){
+    const size=bytes.readUInt32LE(i+4);
+    const name=bytes.toString('ascii',i,i+4);
+    if(name==='VP8X'){
+      width=bytes.readUIntLE(i+12,3)+1;
+      height=bytes.readUIntLE(i+15,3)+1;
+    }
+    if(name==='ANIM') loop=bytes.readUInt16LE(i+12);
+    if(name==='ANMF') duration+=bytes.readUIntLE(i+20,3);
+    i+=8+size+(size%2);
+  }
+  assert.ok(width<=224 && height<=224);
+  assert.equal(loop,0);
+  assert.ok(Math.abs(duration-seconds*1000)<=105,'duration '+duration+'ms');
+}
+
+test('upgrading GIF and MP4 previews keeps downloads, files, rankings and URLs intact',async t=>{
+  const folder=await mkdtemp(join(tmpdir(),'loopdrop-preview-'));
+  const path=join(folder,'stats.sqlite');
+  const counter=createCounter(path);
+  t.after(async()=>{counter.close();await rm(folder,{recursive:true,force:true})});
+  const call=endpoint({},counter);
+  const meta=await probe(mp4);
+  const gif=(await convert(mp4,meta,true)).bytes;
+  const legacy=Buffer.from('GIF89a');
+  counter.publish(counter.recordDownload('mp4'),'mp4',mp4.length,10,legacy,mp4);
+  counter.publish(counter.recordDownload('gif'),'gif',gif.length,11,legacy,gif,mp4);
+  const before=counter.downloads();
+  assert.equal((await call('/api/previews/1')).headers['Content-Type'],'image/gif');
+  assert.deepEqual(await refreshPreviews(path),{updated:2,failed:[]});
+  assert.deepEqual(await refreshPreviews(path),{updated:0,failed:[]});
+  for(const seq of [1,2]){
+    const image=await call('/api/previews/'+seq);
+    assert.equal(image.headers['Content-Type'],'image/webp');
+    assertLoop(image.data,meta.duration);
+    assert.deepEqual(Buffer.from(counter.sharedFile(seq)),seq===1?mp4:gif);
+  }
+  assert.deepEqual(counter.downloads(),before);
+});
+
 test('gallery saves only share the selected file, count once and expire with the preview', async t => {
   const folder = await mkdtemp(join(tmpdir(), 'loopdrop-shared-'));
   const counter = createCounter(join(folder, 'stats.sqlite'));
@@ -555,14 +603,14 @@ test('gallery saves only share the selected file, count once and expire with the
   assert.equal(result.items[0].size,gif.size);
   counter.close();
   const save = '/api/shared/1.gif';
-  const preview = '/api/previews/1.gif';
+  const preview = '/api/previews/1';
   const image = await call(preview);
   assert.deepEqual(Object.keys(result.items[0]).sort(),['downloads','format','lastDownload','seq','shared','size','time']);
   assert.equal(result.items[0].downloads,1);
-  assert.equal(image.headers['Content-Type'],'image/gif');
+  assert.equal(image.headers['Content-Type'],'image/webp');
   assert.equal(image.headers['Content-Disposition'],undefined);
-  const info = await inspect(Buffer.from(image.data),24);
-  assert.ok(info.width <= 224 && Number(info.duration) <= 3.1);
+  assertLoop(image.data,clip.duration);
+  assert.deepEqual((await call(preview+'.gif')).data,image.data);
   assert.equal((await call(save,null,{},'HEAD')).headers['Content-Length'],gif.size);
   assert.equal((await call(save,null,{'sec-fetch-site':'cross-site'})).status,403);
   assert.equal((await call('/api/shared/1.mp4')).status,404);

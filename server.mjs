@@ -98,8 +98,8 @@ export function createHandler(service = createService(), counter = createCounter
     if (previewId && full) {
       try {
         const original = service.media(previewId,'mp4').bytes;
-        const gif = await service.preview(previewId);
-        if (gif) counter.publish(seq, format, size, time, gif, full, original);
+        const thumbnail = await service.preview(previewId);
+        if (thumbnail) counter.publish(seq, format, size, time, thumbnail, full, original);
       } catch { /* A missing clip or busy encoder should not lose a download. */ }
     }
     return counter.downloads();
@@ -123,18 +123,20 @@ export function createHandler(service = createService(), counter = createCounter
       if (req.method !== 'POST' && (path.startsWith('/api/') || path.startsWith('/media/')) && req.headers['sec-fetch-site'] === 'cross-site') {
         throw new AppError(403, 'badLink');
       }
-      const preview = /^\/api\/previews\/([1-9]\d{0,14})\.gif$/.exec(path);
+      const preview = /^\/api\/previews\/([1-9]\d{0,14})(?:\.gif)?$/.exec(path);
       const shared = /^\/api\/shared\/([1-9]\d{0,14})\.(gif|mp4)$/.exec(path);
       if ((preview || shared) && ['GET','HEAD'].includes(req.method)) {
         const seq = Number((shared || preview)[1]);
         const format = shared ? shared[2] : 'gif';
         guard.limit(net, shared ? 'downloads' : 'previews', shared ? 30 : 180);
         if (preview && url.searchParams.get('download') === '1') throw new AppError(404, 'notFound');
-        const gif = preview && counter.preview(seq);
+        const thumbnail = preview && counter.preview(seq);
         const info = shared && counter.sharedInfo(seq, format);
-        const size = shared ? info?.size : gif?.byteLength;
+        const size = shared ? info?.size : thumbnail?.byteLength;
         if (!size) throw new AppError(404, 'notFound');
-        const type = format === 'gif' ? 'image/gif' : 'video/mp4';
+        // Legacy GIF previews remain readable during the rolling backfill.
+        const type = thumbnail && Buffer.from(thumbnail.subarray(8,12)).toString() === 'WEBP'
+          ? 'image/webp' : format === 'gif' ? 'image/gif' : 'video/mp4';
         const headers = shared ? {
           'Content-Disposition': 'attachment; filename="LoopDrop-' + seq + '.' + format + '"'
         } : {};
@@ -142,7 +144,7 @@ export function createHandler(service = createService(), counter = createCounter
         // Check limits before loading large files. Release the budget on disconnect, too.
         if (shared && sharedInFlight + size > 96 * 1024 * 1024) throw new AppError(503,'busy');
         guard.transfer(net, size);
-        const bytes = shared ? counter.sharedFile(seq) : gif;
+        const bytes = shared ? counter.sharedFile(seq) : thumbnail;
         if (!bytes) throw new AppError(404, 'notFound');
         if (shared) {
           sharedInFlight += size;

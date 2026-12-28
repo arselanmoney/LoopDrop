@@ -718,7 +718,7 @@ function renderDownloads() {
     const img = document.createElement('img');
     img.alt = t('gifTitle');
     img.loading = 'lazy';
-    img.src = '/api/previews/' + item.seq + '.gif';
+    img.src = '/api/previews/' + item.seq;
     const badge = document.createElement('bdi');
     badge.className = 'file-type ' + item.format;
     badge.textContent = files.map(file => file.format.toUpperCase()).join(' + ');

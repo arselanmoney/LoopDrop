@@ -144,7 +144,7 @@ function render(){
     const li=node('li'),img=node('img');
     img.alt='GIF #'+gif.seq;
     img.loading='lazy';
-    img.src='/api/previews/'+gif.seq+'.gif';
+    img.src='/api/previews/'+gif.seq;
     li.append(img,node('strong',(['🥇','🥈','🥉'][i]||('第 '+(i+1)+' 名'))+'　'+fmt(gif.downloads)+' 次'),
       node('small','#'+gif.seq+' · '+date(gif.lastDownload).slice(5)));
     return li;
@@ -238,7 +238,7 @@ function thumbnail(file){
   const img=node('img');
   img.loading='lazy';
   img.alt=file.format.toUpperCase()+' #'+file.seq;
-  img.src='/api/previews/'+file.seq+'.gif';
+  img.src='/api/previews/'+file.seq;
   return img;
 }
 function fileCard(file,pair){
