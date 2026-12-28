@@ -1,5 +1,5 @@
-import { languages, isLanguage, chooseLanguage, translate, localFormats } from './i18n.js?v=12';
-import { rankClips } from './ranking.js?v=12';
+import { languages, isLanguage, chooseLanguage, translate, localFormats } from './i18n.js?v=13';
+import { rankClips } from './ranking.js?v=13';
 const $ = id => document.getElementById(id);
 const on = (id, handler) => $(id).addEventListener('click', handler);
 const store = {
@@ -654,7 +654,7 @@ function renderDownloads() {
   if (!activity) return;
   const lang = document.documentElement.lang;
   $('activityTitle').textContent = t('leaderboard');
-  toggleActivity.title=t('recentDownloads');
+  toggleActivity.title=t(rankOrder==='popular'?'mostSaved':'recentDownloads');
   label($('rankCategory'),t('format'));
   label($('rankOrder'),t('leaderboard'));
   $('rankCategory').firstElementChild.textContent=t('allFiles');

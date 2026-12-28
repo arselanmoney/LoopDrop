@@ -1194,7 +1194,7 @@ const translations = {
     "shareHint": "仅自己保存，请在下载前取消勾选。",
     "saveFull": "保存完整 {format}",
     "allowFull": "公开分享本次下载的完整 {format}，允许他人保存",
-    "fullPrivacy": "公开分享默认开启，浏览器会记住你的选择。 勾选公开分享后，任何人都能保存你这次下载的完整文件。首页显示动图缩略图、格式、大小和时间。文件移出最近 30 条后，分享链接失效。",
+    "fullPrivacy": "公开分享默认开启，浏览器会记住你的选择。勾选公开分享后，任何人都能保存你这次下载的完整文件。首页显示动图缩略图、格式、大小和时间。视频在最近下载或热门榜的前 30 名内就会保留，移出两个榜单后链接失效。",
     "downloads": "累计下载次数",
     "recentDownloads": "最近 30 条下载",
     "noDownloads": "暂时还没有公开分享的文件。",
@@ -1302,7 +1302,7 @@ const translations = {
     "shareHint": "若只想自己儲存，請在下載前取消勾選。",
     "saveFull": "儲存完整 {format}",
     "allowFull": "公開分享本次下載的完整 {format}，允許他人儲存",
-    "fullPrivacy": "公開分享預設開啟，瀏覽器會記住你的選擇。 勾選公開分享後，任何人都能儲存這次下載的完整檔案。首頁顯示動圖縮圖、格式、大小和時間。檔案移出最近 30 筆後，連結失效。",
+    "fullPrivacy": "公開分享預設開啟，瀏覽器會記住你的選擇。勾選公開分享後，任何人都能儲存這次下載的完整檔案。首頁顯示動圖縮圖、格式、大小和時間。影片只要仍在最近下載或熱門榜的前 30 名，分享就會保留。離開兩個榜單後，連結失效。",
     "downloads": "累計下載次數",
     "recentDownloads": "最近 30 筆下載",
     "noDownloads": "暫時還沒有公開分享的檔案。",
@@ -1410,7 +1410,7 @@ const translations = {
     "shareHint": "Uncheck before downloading to keep it private.",
     "saveFull": "Save full {format}",
     "allowFull": "Publicly share this full {format} so others can save it",
-    "fullPrivacy": "Public sharing is on by default. Your browser remembers your choice. When sharing is enabled, anyone can save the exact file you download. The homepage shows a thumbnail, format, size and time. The link expires when the file leaves the latest 30 shares.",
+    "fullPrivacy": "Public sharing is on by default. Your browser remembers your choice. When sharing is enabled, anyone can save the exact file you download. The homepage shows a thumbnail, format, size and time. Links expire when a clip leaves both lists, the 30 most recent and the 30 most downloaded.",
     "downloads": "Total downloads",
     "recentDownloads": "Last 30 downloads",
     "noDownloads": "No public files have been shared yet.",
@@ -1518,7 +1518,7 @@ const translations = {
     "shareHint": "公開しない場合はダウンロード前にチェックを外してください。",
     "saveFull": "完全版{format}を保存",
     "allowFull": "今回の{format}全体を他の人が保存できるようにする",
-    "fullPrivacy": "公開共有は初期設定でオンです。選択はブラウザに保存されます。 共有を選択すると、誰でもファイル全体を保存できます。トップページにサムネイル、形式、サイズ、時刻が表示され、最新30件から外れるとリンクは無効になります。",
+    "fullPrivacy": "公開共有は初期設定でオンです。選択はブラウザに保存されます。共有を選択すると、誰でもファイル全体を保存できます。トップページにサムネイル、形式、サイズ、時刻が表示されます。最新30件と人気上位30件の両方から外れるとリンクは無効になります。",
     "downloads": "累計ダウンロード数",
     "recentDownloads": "最近のダウンロード30件",
     "noDownloads": "まだファイルは共有されていません。",
@@ -1626,7 +1626,7 @@ const translations = {
     "shareHint": "공개하지 않으려면 다운로드 전에 선택을 해제하세요.",
     "saveFull": "전체 {format} 저장",
     "allowFull": "이번 다운로드의 전체 {format} 저장 허용",
-    "fullPrivacy": "공개 공유는 기본으로 켜져 있습니다. 브라우저가 선택을 기억합니다. 공유를 선택하면 누구나 전체 파일을 저장할 수 있습니다. 홈에 미리보기, 형식, 크기와 시간이 표시되며 최근 공유 30건에서 제외되면 링크가 만료됩니다.",
+    "fullPrivacy": "공개 공유는 기본으로 켜져 있습니다. 브라우저가 선택을 기억합니다. 공유를 선택하면 누구나 전체 파일을 저장할 수 있습니다. 홈에 미리보기, 형식, 크기와 시간이 표시됩니다. 최근 다운로드 30개와 인기 다운로드 상위 30개 목록에서 모두 빠지면 링크가 만료됩니다.",
     "downloads": "총 다운로드 수",
     "recentDownloads": "최근 다운로드 30건",
     "noDownloads": "아직 공유된 파일이 없습니다.",
@@ -1734,7 +1734,7 @@ const translations = {
     "shareHint": "Desmarca la casilla antes de descargar para no compartirlo.",
     "saveFull": "Guardar {format} completo",
     "allowFull": "Permitir que otros guarden el {format} completo de esta descarga",
-    "fullPrivacy": "Se comparte públicamente por defecto. El navegador recuerda tu elección. Si decides compartirlo, cualquiera podrá guardar el archivo completo. La portada muestra una miniatura, el formato, el tamaño y la hora. El enlace caduca cuando el archivo sale de los 30 últimos compartidos.",
+    "fullPrivacy": "Se comparte públicamente por defecto. El navegador recuerda tu elección. Si decides compartirlo, cualquiera podrá guardar el archivo completo. La portada muestra una miniatura, el formato, el tamaño y la hora. El enlace caduca cuando el vídeo sale tanto de los 30 más recientes como de los 30 más descargados.",
     "downloads": "Descargas totales",
     "recentDownloads": "Últimas 30 descargas",
     "noDownloads": "Aún no se han compartido archivos completos.",
@@ -1842,7 +1842,7 @@ const translations = {
     "shareHint": "Décochez avant de télécharger pour garder le fichier privé.",
     "saveFull": "Enregistrer le {format} complet",
     "allowFull": "Autoriser les autres à enregistrer ce {format} complet",
-    "fullPrivacy": "Le partage public est activé par défaut. Le navigateur mémorise votre choix. Si vous activez le partage, tout le monde peut enregistrer le fichier complet. La page d’accueil affiche une miniature, le format, la taille et l’heure. Le lien expire dès que le fichier quitte les 30 derniers partages.",
+    "fullPrivacy": "Le partage public est activé par défaut. Le navigateur mémorise votre choix. Si vous activez le partage, tout le monde peut enregistrer le fichier complet. La page d’accueil affiche une miniature, le format, la taille et l’heure. Le lien expire quand la vidéo ne figure plus ni parmi les 30 plus récentes ni parmi les 30 les plus téléchargées.",
     "downloads": "Total des téléchargements",
     "recentDownloads": "30 derniers téléchargements",
     "noDownloads": "Aucun fichier complet partagé pour le moment.",
@@ -1950,7 +1950,7 @@ const translations = {
     "shareHint": "Für einen privaten Download das Häkchen entfernen.",
     "saveFull": "Ganzes {format} speichern",
     "allowFull": "Anderen das Speichern der vollständigen {format}-Datei erlauben",
-    "fullPrivacy": "Öffentliches Teilen ist standardmäßig aktiv. Dein Browser merkt sich deine Wahl. Wenn du die Freigabe aktivierst, können alle die vollständige Datei speichern. Die Startseite zeigt Vorschaubild, Format, Größe und Uhrzeit. Der Link gilt nur für die letzten 30 Freigaben.",
+    "fullPrivacy": "Öffentliches Teilen ist standardmäßig aktiv. Dein Browser merkt sich deine Wahl. Wenn du die Freigabe aktivierst, können alle die vollständige Datei speichern. Die Startseite zeigt Vorschaubild, Format, Größe und Uhrzeit. Der Link läuft ab, wenn der Clip weder zu den 30 neuesten noch zu den 30 meistgeladenen Clips gehört.",
     "downloads": "Downloads insgesamt",
     "recentDownloads": "Letzte 30 Downloads",
     "noDownloads": "Noch keine vollständigen Dateien geteilt.",
@@ -2058,7 +2058,7 @@ const translations = {
     "shareHint": "Desmarque antes de baixar para manter o arquivo privado.",
     "saveFull": "Salvar {format} completo",
     "allowFull": "Permitir que outras pessoas salvem o {format} completo deste download",
-    "fullPrivacy": "O compartilhamento público vem ativado. O navegador lembra sua escolha. Se optar por compartilhar, qualquer pessoa poderá salvar o arquivo completo. A página inicial mostra miniatura, formato, tamanho e hora. O link expira quando o arquivo sai dos 30 compartilhamentos mais recentes.",
+    "fullPrivacy": "O compartilhamento público vem ativado. O navegador lembra sua escolha. Se optar por compartilhar, qualquer pessoa poderá salvar o arquivo completo. A página inicial mostra miniatura, formato, tamanho e hora. O link expira quando o vídeo sai das duas listas, a dos 30 mais recentes e a dos 30 mais baixados.",
     "downloads": "Total de downloads",
     "recentDownloads": "Últimos 30 downloads",
     "noDownloads": "Ainda não há arquivos completos compartilhados.",
@@ -2166,7 +2166,7 @@ const translations = {
     "shareHint": "Deseleziona prima di scaricare per mantenere il file privato.",
     "saveFull": "Salva {format} completo",
     "allowFull": "Consenti ad altri di salvare il {format} completo di questo download",
-    "fullPrivacy": "La condivisione pubblica è attiva per impostazione predefinita. Il browser ricorda la scelta. Se attivi la condivisione, chiunque può salvare il file completo. La pagina iniziale mostra miniatura, formato, dimensioni e ora. Il link scade quando il file esce dalle ultime 30 condivisioni.",
+    "fullPrivacy": "La condivisione pubblica è attiva per impostazione predefinita. Il browser ricorda la scelta. Se attivi la condivisione, chiunque può salvare il file completo. La pagina iniziale mostra miniatura, formato, dimensioni e ora. Il link scade quando il video non è più tra i 30 più recenti né tra i 30 più scaricati.",
     "downloads": "Download totali",
     "recentDownloads": "Ultimi 30 download",
     "noDownloads": "Nessun file completo condiviso finora.",
@@ -2274,7 +2274,7 @@ const translations = {
     "shareHint": "Vink dit uit voor het downloaden om het bestand privé te houden.",
     "saveFull": "Volledige {format} opslaan",
     "allowFull": "Anderen dit volledige {format}-bestand laten opslaan",
-    "fullPrivacy": "Openbaar delen staat standaard aan. Je browser onthoudt je keuze. Als je delen inschakelt, kan iedereen het volledige bestand opslaan. De startpagina toont een miniatuur, formaat, grootte en tijd. De link verloopt zodra het bestand buiten de 30 laatst gedeelde bestanden valt.",
+    "fullPrivacy": "Openbaar delen staat standaard aan. Je browser onthoudt je keuze. Als je delen inschakelt, kan iedereen het volledige bestand opslaan. De startpagina toont een miniatuur, formaat, grootte en tijd. De link verloopt als de clip niet meer bij de 30 recentste of de 30 meest gedownloade clips hoort.",
     "downloads": "Totaal gedownload",
     "recentDownloads": "Laatste 30 downloads",
     "noDownloads": "Er zijn nog geen volledige bestanden gedeeld.",
@@ -2382,7 +2382,7 @@ const translations = {
     "shareHint": "Снимите флажок перед скачиванием, чтобы не публиковать файл.",
     "saveFull": "Скачать весь {format}",
     "allowFull": "Разрешить другим сохранить этот {format} целиком",
-    "fullPrivacy": "Публикация включена по умолчанию. Браузер запоминает ваш выбор. Если вы включите общий доступ, любой сможет сохранить файл целиком. На главной странице видны миниатюра, формат, размер и время. Ссылка действует, пока файл входит в число 30 последних публикаций.",
+    "fullPrivacy": "Публикация включена по умолчанию. Браузер запоминает ваш выбор. Если вы включите общий доступ, любой сможет сохранить файл целиком. На главной странице видны миниатюра, формат, размер и время. Ссылка перестаёт работать, когда ролик выбывает из обоих списков — 30 последних и 30 самых скачиваемых.",
     "downloads": "Всего скачиваний",
     "recentDownloads": "Последние 30 скачиваний",
     "noDownloads": "Пока никто не поделился полным файлом.",
@@ -2490,7 +2490,7 @@ const translations = {
     "shareHint": "Gizli tutmak için indirmeden önce işareti kaldırın.",
     "saveFull": "Tam {format} kaydet",
     "allowFull": "Başkaları bu {format} dosyasının tamamını kaydedebilsin",
-    "fullPrivacy": "Herkese açık paylaşım varsayılan olarak açıktır. Tarayıcı seçiminizi hatırlar. Paylaşmayı seçerseniz herkes dosyanın tamamını kaydedebilir. Ana sayfada küçük resim, biçim, boyut ve saat görünür. Dosya son 30 paylaşımdan çıktığında bağlantı geçersiz olur.",
+    "fullPrivacy": "Herkese açık paylaşım varsayılan olarak açıktır. Tarayıcı seçiminizi hatırlar. Paylaşmayı seçerseniz herkes dosyanın tamamını kaydedebilir. Ana sayfada küçük resim, biçim, boyut ve saat görünür. Video hem en son indirilen 30 video hem de en çok indirilen 30 video listesinden çıktığında bağlantı geçersiz olur.",
     "downloads": "Toplam indirme",
     "recentDownloads": "Son 30 indirme",
     "noDownloads": "Henüz tam dosya paylaşılmadı.",
@@ -2598,7 +2598,7 @@ const translations = {
     "shareHint": "أزل العلامة قبل التنزيل لإبقاء الملف خاصًا.",
     "saveFull": "حفظ {format} كاملًا",
     "allowFull": "السماح للآخرين بحفظ ملف {format} الكامل لهذا التنزيل",
-    "fullPrivacy": "المشاركة العامة مفعّلة افتراضيًا. يحفظ المتصفح اختيارك. إذا اخترت المشاركة، يمكن لأي شخص حفظ الملف كاملًا. تعرض الصفحة الرئيسية صورة مصغرة والتنسيق والحجم والوقت. تنتهي صلاحية الرابط عند خروج الملف من آخر 30 مشاركات.",
+    "fullPrivacy": "المشاركة العامة مفعّلة افتراضيًا. يحفظ المتصفح اختيارك. إذا اخترت المشاركة، يمكن لأي شخص حفظ الملف كاملًا. تعرض الصفحة الرئيسية صورة مصغرة والتنسيق والحجم والوقت. تنتهي صلاحية الرابط عندما يخرج المقطع من قائمتي أحدث 30 تنزيلًا وأكثر 30 مقطعًا تنزيلًا.",
     "downloads": "إجمالي التنزيلات",
     "recentDownloads": "آخر 30 تنزيلات",
     "noDownloads": "لم يشارك أحد ملفًا كاملًا بعد.",
@@ -2706,7 +2706,7 @@ const translations = {
     "shareHint": "फ़ाइल निजी रखने के लिए डाउनलोड से पहले टिक हटाएँ।",
     "saveFull": "पूरा {format} सहेजें",
     "allowFull": "दूसरों को इस बार पूरी {format} फ़ाइल सहेजने दें",
-    "fullPrivacy": "सार्वजनिक साझाकरण डिफ़ॉल्ट रूप से चालू है। ब्राउज़र आपका चुनाव याद रखता है। अगर आप साझा करना चुनते हैं, तो कोई भी पूरी फ़ाइल सहेज सकता है। होम पेज पर थंबनेल, फ़ॉर्मैट, आकार और समय दिखते हैं। फ़ाइल के पिछली 30 साझा फ़ाइलों की सूची से हटते ही लिंक काम करना बंद कर देता है।",
+    "fullPrivacy": "सार्वजनिक साझाकरण डिफ़ॉल्ट रूप से चालू है। ब्राउज़र आपका चुनाव याद रखता है। अगर आप साझा करना चुनते हैं, तो कोई भी पूरी फ़ाइल सहेज सकता है। होम पेज पर थंबनेल, फ़ॉर्मैट, आकार और समय दिखते हैं। वीडियो के हाल में डाउनलोड किए गए 30 वीडियो और सबसे ज़्यादा डाउनलोड किए गए 30 वीडियो, दोनों सूचियों से हटने पर लिंक काम करना बंद कर देता है।",
     "downloads": "कुल डाउनलोड",
     "recentDownloads": "पिछले 30 डाउनलोड",
     "noDownloads": "अभी तक कोई पूरी फ़ाइल साझा नहीं की गई है।",
@@ -2814,7 +2814,7 @@ const translations = {
     "shareHint": "Hapus centang sebelum mengunduh agar file tetap pribadi.",
     "saveFull": "Simpan {format} penuh",
     "allowFull": "Izinkan orang lain menyimpan {format} lengkap dari unduhan ini",
-    "fullPrivacy": "Berbagi publik aktif secara default. Browser mengingat pilihan Anda. Jika Anda memilih untuk berbagi, siapa pun dapat menyimpan file lengkap. Beranda menampilkan gambar mini, format, ukuran, dan waktu. Tautan kedaluwarsa saat file keluar dari daftar 30 file terakhir yang dibagikan.",
+    "fullPrivacy": "Berbagi publik aktif secara default. Browser mengingat pilihan Anda. Jika Anda memilih untuk berbagi, siapa pun dapat menyimpan file lengkap. Beranda menampilkan gambar mini, format, ukuran, dan waktu. Tautan kedaluwarsa saat video keluar dari kedua daftar, yaitu 30 unduhan terbaru dan 30 video yang paling banyak diunduh.",
     "downloads": "Total unduhan",
     "recentDownloads": "30 unduhan terbaru",
     "noDownloads": "Belum ada file lengkap yang dibagikan.",
@@ -2922,7 +2922,7 @@ const translations = {
     "shareHint": "หากไม่ต้องการแชร์ ให้เอาเครื่องหมายถูกออกก่อนดาวน์โหลด",
     "saveFull": "บันทึก {format} เต็ม",
     "allowFull": "อนุญาตให้ผู้อื่นบันทึกไฟล์ {format} เต็มในการดาวน์โหลดครั้งนี้",
-    "fullPrivacy": "การแชร์แบบสาธารณะเปิดไว้ตามค่าเริ่มต้น เบราว์เซอร์จะจำตัวเลือกของคุณ หากคุณเลือกแชร์ ทุกคนจะบันทึกไฟล์ฉบับเต็มได้ หน้าแรกจะแสดงภาพตัวอย่าง รูปแบบ ขนาด และเวลา ลิงก์จะหมดอายุเมื่อไฟล์ออกจากรายการแชร์ 30 รายการล่าสุด",
+    "fullPrivacy": "การแชร์แบบสาธารณะเปิดไว้ตามค่าเริ่มต้น เบราว์เซอร์จะจำตัวเลือกของคุณ หากคุณเลือกแชร์ ทุกคนจะบันทึกไฟล์ฉบับเต็มได้ หน้าแรกจะแสดงภาพตัวอย่าง รูปแบบ ขนาด และเวลา ลิงก์จะหมดอายุเมื่อวิดีโอไม่อยู่ในทั้งรายการดาวน์โหลดล่าสุด 30 รายการและรายการที่ดาวน์โหลดมากที่สุด 30 อันดับ",
     "downloads": "ยอดดาวน์โหลดทั้งหมด",
     "recentDownloads": "30 รายการล่าสุด",
     "noDownloads": "ยังไม่มีใครแชร์ไฟล์ฉบับเต็ม",
@@ -3030,7 +3030,7 @@ const translations = {
     "shareHint": "Bỏ chọn trước khi tải nếu bạn muốn giữ tệp riêng tư.",
     "saveFull": "Lưu {format} đầy đủ",
     "allowFull": "Cho phép người khác lưu toàn bộ {format} của lượt tải này",
-    "fullPrivacy": "Chia sẻ công khai được bật mặc định. Trình duyệt ghi nhớ lựa chọn của bạn. Nếu bạn chọn chia sẻ, bất kỳ ai cũng có thể lưu toàn bộ tệp. Trang chủ hiển thị hình thu nhỏ, định dạng, kích thước và thời gian. Liên kết hết hạn khi tệp không còn trong 30 lượt chia sẻ mới nhất.",
+    "fullPrivacy": "Chia sẻ công khai được bật mặc định. Trình duyệt ghi nhớ lựa chọn của bạn. Nếu bạn chọn chia sẻ, bất kỳ ai cũng có thể lưu toàn bộ tệp. Trang chủ hiển thị hình thu nhỏ, định dạng, kích thước và thời gian. Liên kết hết hạn khi video không còn nằm trong cả hai danh sách 30 video tải gần đây và 30 video được tải nhiều nhất.",
     "downloads": "Tổng lượt tải",
     "recentDownloads": "30 lượt tải gần đây",
     "noDownloads": "Chưa có tệp đầy đủ nào được chia sẻ.",
@@ -3187,6 +3187,8 @@ function localFormats(tag) {
   };
 }
 
+const BOARD_SIZE = 30;
+
 // Work on copies so changing filters never loses a card's alternate download.
 function rankClips(items, category='all', order='popular') {
   const ranked=[];
@@ -3199,7 +3201,7 @@ function rankClips(items, category='all', order='popular') {
   }
   return ranked.sort((a,b)=>
     (order==='popular' ? b.downloads-a.downloads : 0) ||
-    b.lastDownload-a.lastDownload || b.files[0].seq-a.files[0].seq);
+    b.lastDownload-a.lastDownload || b.files[0].seq-a.files[0].seq).slice(0, BOARD_SIZE);
 }
 
 
@@ -3858,7 +3860,7 @@ function renderDownloads() {
   if (!activity) return;
   const lang = document.documentElement.lang;
   $('activityTitle').textContent = t('leaderboard');
-  toggleActivity.title=t('recentDownloads');
+  toggleActivity.title=t(rankOrder==='popular'?'mostSaved':'recentDownloads');
   label($('rankCategory'),t('format'));
   label($('rankOrder'),t('leaderboard'));
   $('rankCategory').firstElementChild.textContent=t('allFiles');

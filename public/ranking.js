@@ -1,3 +1,5 @@
+export const BOARD_SIZE = 30;
+
 // Work on copies so changing filters never loses a card's alternate download.
 export function rankClips(items, category='all', order='popular') {
   const ranked=[];
@@ -10,5 +12,5 @@ export function rankClips(items, category='all', order='popular') {
   }
   return ranked.sort((a,b)=>
     (order==='popular' ? b.downloads-a.downloads : 0) ||
-    b.lastDownload-a.lastDownload || b.files[0].seq-a.files[0].seq);
+    b.lastDownload-a.lastDownload || b.files[0].seq-a.files[0].seq).slice(0, BOARD_SIZE);
 }
