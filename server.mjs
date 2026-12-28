@@ -225,14 +225,15 @@ export function createHandler(service = createService(), counter = createCounter
         if (path!=='/api/admin/report' || ![0,1,7,30,90].includes(body.range)) throw new AppError(400,'badLink');
         return json(200,{...counter.report(body.range),edge:countryOf(req)});
       }
-      if (req.method === 'POST' && ['/api/visit','/api/sponsor-click'].includes(path)) {
+      if (req.method === 'POST' && ['/api/visit','/api/sponsor-click','/api/tip-click'].includes(path)) {
         const click=path==='/api/sponsor-click';
-        guard.limit(net,click?'clicks':'visits',click?12:30);
+        const tip=path==='/api/tip-click';
+        guard.limit(net,click || tip ? 'clicks':'visits',click || tip ? 12:30);
         const body = await payload(req);
         const {source='direct'}=body;
         if (Object.keys(body).some(k=>k!=='source') || !sources.includes(source)) throw new AppError(400, 'badLink');
-        const total=counter.record(ip,{source,country:countryOf(req),click});
-        return json(200,click?{ok:true}:{total});
+        const total=counter.record(ip,{source,country:countryOf(req),click,tip});
+        return json(200,click || tip ? {ok:true}:{total});
       }
       if (req.method === 'POST' && ['/api/resolve', '/api/gif'].includes(path)) {
         guard.limit(net, 'media');

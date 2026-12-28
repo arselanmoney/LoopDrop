@@ -9,10 +9,10 @@
   <link rel="icon" type="image/svg+xml" href="/logo.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" as="image" href="/folder.webp">
-  <link rel="stylesheet" href="/app.css?v=13">
-  <link rel="modulepreload" href="/i18n.js?v=13">
-  <link rel="modulepreload" href="/languages.js?v=13">
-  <script type="module" src="/app.js?v=13" blocking="render"></script>
+  <link rel="stylesheet" href="/app.css?v=14">
+  <link rel="modulepreload" href="/i18n.js?v=14">
+  <link rel="modulepreload" href="/languages.js?v=14">
+  <script type="module" src="/app.js?v=14" blocking="render"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -27,6 +27,7 @@
       <symbol viewBox="0 0 24 24" id="i-sun"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
       <symbol viewBox="0 0 24 24" id="i-help"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.2a2.85 2.85 0 1 1 4.6 2.23c-1.28.92-1.8 1.2-1.8 2.47m0 3.1h.01"/></symbol>
       <symbol viewBox="0 0 24 24" id="i-close"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+      <symbol viewBox="0 0 24 24" id="i-coffee"><path d="M3 8h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 9h1.5a3.5 3.5 0 1 1 0 7H17M6 3v2m4-3v3m4-2v2"/></symbol>
       <symbol viewBox="0 0 24 24" id="i-download"><path d="M12 3v12m-5-5 5 5 5-5M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/></symbol>
       <symbol viewBox="0 0 24 24" id="i-share"><path d="M12 15V2m0 0 4.5 4.5M12 2 7.5 6.5M7 10H5.5A1.5 1.5 0 0 0 4 11.5V20a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.5a1.5 1.5 0 0 0-1.5-1.5H17"/></symbol>
       <symbol viewBox="0 0 24 24" id="i-play"><path d="M8 5c0-.8.7-1.2 1.4-.8l10.2 7c.6.4.6 1.2 0 1.6l-10.2 7c-.7.4-1.4 0-1.4-.8Z" fill="currentColor"/></symbol>
@@ -46,6 +47,7 @@
   <header>
     <a dir="ltr" class="brand" href="/" aria-label="LoopDrop 首页"><img width="40" height="40" src="/logo.svg" alt="">LoopDrop</a>
     <nav aria-label="工具">
+      <a class="coffee" href="https://ko-fi.com/arselanmoney" target="_blank" rel="noopener noreferrer" aria-label="在 Ko-fi 上打赏 LoopDrop"><svg class="icon" aria-hidden="true"><use href="#i-coffee"/></svg><span>打赏</span></a>
       <a id="github" dir="ltr" href="https://github.com/arselanmoney/LoopDrop" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 上给 LoopDrop 点 Star">
         <!-- GitHub Octicons, mark-github-16 https://github.com/primer/octicons
 MIT License
@@ -136,6 +138,7 @@ SOFTWARE.
             <button id="share" class="secondary" title="分享或保存到相册" hidden><svg class="icon share" aria-hidden="true"><use href="#i-share"/></svg><span>分享</span></button>
           </div>
           <p id="tip" aria-live="polite"></p>
+          <div id="coffeePrompt" hidden><span id="coffeeNote"></span><a class="coffee" href="https://ko-fi.com/arselanmoney" target="_blank" rel="noopener noreferrer" aria-label="在 Ko-fi 上打赏 LoopDrop"><svg class="icon" aria-hidden="true"><use href="#i-coffee"/></svg><span>打赏</span></a></div>
           <button id="retry" hidden>重新生成</button>
         </div>
       </article>

@@ -6,15 +6,15 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>数据后台 · LoopDrop</title>
 <link rel="icon" href="/logo.svg">
-<link rel="stylesheet" href="/admin.css?v=3">
-<script type="module" src="/admin.js?v=3"></script>
+<link rel="stylesheet" href="/admin.css?v=4">
+<script type="module" src="/admin.js?v=4"></script>
 </head>
 <body>
 <header><nav><a href="/"><img src="/logo.svg" alt="" width="30" height="30">LoopDrop</a><span>数据后台</span><button id="logout" hidden>退出登录</button></nav></header>
 <main>
 <form id="login" hidden>
   <img src="/logo.svg" width="50" height="50" alt="">
-  <h1>管理员登录</h1><p>查看访客来源、下载趋势与赞助商数据</p>
+  <h1>管理员登录</h1><p>查看访客来源、下载趋势、广告与打赏点击</p>
   <input name="username" autocomplete="username" value="admin" hidden>
   <label for="password">管理密码</label>
   <input type="password" id="password" placeholder="输入管理密码" autocomplete="current-password" required maxlength="128">
@@ -37,6 +37,7 @@
     <article><h3>今日广告点击</h3><strong id="todayClicks"></strong><p>xbrain商城 · 每天 00:00 重计</p></article>
     <article><h3>广告点击合计</h3><strong id="adClicks"></strong><p id="clicks"></p></article>
     <article><h3>广告点击率</h3><strong id="rate"></strong><p>点击 IP ÷ 同期可统计访客 IP</p></article>
+    <article><h3>今日打赏点击</h3><strong id="todayTips"></strong><p id="tipClicks"></p></article>
   </section>
   <div class="split">
     <article id="geo">
@@ -45,17 +46,17 @@
       <div class="heading"><p id="unknown"></p><p class="scale">少 <i></i> 多</p></div>
     </article>
     <article><div class="heading"><h2>国家和地区</h2><span id="regionTotal"></span></div>
-      <div class="row labels"><span>地区</span><span>独立 IP</span><span>点击 IP</span></div>
+      <div class="row labels"><span>地区</span><span>独立 IP</span><span>广告点击 IP</span></div>
       <div id="countries"></div>
     </article>
   </div>
   <div class="split">
     <article><div class="heading"><h2>每日趋势</h2><span id="period"></span></div>
-      <div class="legend"><span>独立 IP</span><span>下载</span><span>点击 IP</span></div>
-      <div id="chart"><svg id="trend" viewBox="0 0 640 202" role="img" aria-label="每日访客、下载及广告点击趋势"></svg></div>
+      <div class="legend"><span>独立 IP</span><span>下载</span><span>广告点击</span><span>打赏点击</span></div>
+      <div id="chart"><svg id="trend" viewBox="0 0 640 202" role="img" aria-label="每日访客、下载、广告和打赏点击趋势"></svg></div>
       <p id="detail" aria-live="polite"></p>
     </article>
-    <article><h2>首次访问渠道</h2><div class="row labels"><span>渠道</span><span>独立 IP</span><span>点击 IP</span></div><div id="sources"></div></article>
+    <article><h2>首次访问渠道</h2><div class="row labels"><span>渠道</span><span>独立 IP</span><span>广告点击 IP</span></div><div id="sources"></div></article>
   </div>
   <article id="gifBoard">
     <div class="heading"><h2>GIF 下载前五名</h2><span>当前公开列表 · 累计下载 · 不含 MP4</span></div>

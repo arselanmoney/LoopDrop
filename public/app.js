@@ -1,5 +1,5 @@
-import { languages, isLanguage, chooseLanguage, translate, localFormats } from './i18n.js?v=13';
-import { rankClips } from './ranking.js?v=13';
+import { languages, isLanguage, chooseLanguage, translate, localFormats } from './i18n.js?v=14';
+import { rankClips } from './ranking.js?v=14';
 const $ = id => document.getElementById(id);
 const on = (id, handler) => $(id).addEventListener('click', handler);
 const store = {
@@ -50,6 +50,11 @@ function setLanguage(pref) {
   label(document.querySelector('.brand'), 'LoopDrop');
   label(document.querySelector('nav'), 'LoopDrop');
   label($('github'), t('github'), true);
+  $('coffeeNote').textContent = t('coffeeNote');
+  for (const link of document.querySelectorAll('.coffee')) {
+    link.querySelector('span').textContent = t('coffee');
+    label(link, t('coffee') + ' · LoopDrop · Ko-fi', true);
+  }
   for (const key of ['partnerName', 'partnerTag', 'partnerOffer', 'shareHint']) $(key).textContent = t(key);
   renderVisits();
   renderDownloads();
@@ -185,7 +190,9 @@ video.addEventListener('loadeddata', () => {
 });
 const download = $('download');
 download.addEventListener('click', event => {
-  if (staticMode || event.defaultPrevented || !status.file || !current || !download.hasAttribute('href')) return;
+  if (event.defaultPrevented || !status.file || !current || !download.hasAttribute('href')) return;
+  $('coffeePrompt').hidden = false;
+  if (staticMode) return;
   const shareFull = canShareFull();
   if (!status.file.blobUrl) {
     // The attachment route counts completed responses itself.
@@ -252,6 +259,7 @@ function reset() {
   backdrop.getContext('2d').clearRect(0, 0, 32, 32);
   image.hidden = true;
   image.removeAttribute('src');
+  $('coffeePrompt').hidden = true;
   download.removeAttribute('href');
   for (const file of files.values()) if (file.blobUrl) URL.revokeObjectURL(file.blobUrl);
   files.clear();
@@ -380,6 +388,7 @@ async function selectFormat(next) {
   preview();
   const cached = files.get(kind);
   if (cached) { enableDownload(cached); return; }
+  $('coffeePrompt').hidden = true;
   download.removeAttribute('href');
   download.setAttribute('aria-disabled', 'true');
   download.classList.add('loading');
@@ -426,7 +435,11 @@ on('share', async () => {
   if (!shareFile) return;
   // Share synchronously on a fresh tap. Downloads or conversion cannot be
   // awaited before opening the share sheet in iOS Safari.
-  try { await navigator.share({ files: [shareFile] }); }
+  try {
+    const shared = shareFile;
+    await navigator.share({ files: [shared] });
+    if (shared === shareFile) $('coffeePrompt').hidden = false;
+  }
   catch (error) {
     if (error.name !== 'AbortError') message('shareFailed', true);
   }
@@ -595,12 +608,14 @@ function referral() {
   return 'other';
 }
 
-function trackSponsor(event) {
+function trackOutbound(event) {
   if (!event.isTrusted || (event.type==='auxclick' && event.button!==1)) return;
-  fetch('/api/sponsor-click', {
+  const link = event.target.closest('.coffee, .partner a');
+  if (!link || event.defaultPrevented) return;
+  fetch(link.matches('.coffee') ? '/api/tip-click' : '/api/sponsor-click', {
     method:'POST', keepalive:true, credentials:'omit', headers:{'Content-Type':'application/json'},
     body:JSON.stringify({source:referral()})
-  }).catch(()=>{}); // Always follow the sponsor link, even if reporting fails.
+  }).catch(()=>{}); // Always follow the link, even if reporting fails.
 }
 
 async function recordVisit() {
@@ -646,7 +661,13 @@ function galleryLink(item, compact = false) {
   a.title = caption + ' · ' + mb(item.size);
   a.setAttribute('aria-label', a.title);
   a.append(download.querySelector('.icon.download').cloneNode(true), compact ? ext.toUpperCase() : caption);
-  a.addEventListener('click', () => setTimeout(refreshDownloads, 1500));
+  a.addEventListener('click', event => {
+    if (event.defaultPrevented) return;
+    // Keep one optional link under the most recently saved gallery item.
+    $('recentDownloads').querySelector('.coffee')?.remove();
+    a.closest('li').append(document.querySelector('nav .coffee').cloneNode(true));
+    setTimeout(refreshDownloads, 1500);
+  });
   return a;
 }
 
@@ -753,9 +774,8 @@ async function refreshDownloads(event) {
 
 setLanguage(preference);
 if (!staticMode) {
-  const partner = document.querySelector('.partner a');
-  partner.addEventListener('click',trackSponsor);
-  partner.addEventListener('auxclick',trackSponsor);
+  document.addEventListener('click', trackOutbound);
+  document.addEventListener('auxclick', trackOutbound);
   document.addEventListener('visibilitychange', recordVisit);
   recordVisit();
   refreshDownloads();

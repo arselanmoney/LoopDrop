@@ -12,6 +12,7 @@
   <a href="./LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/License-AGPL--3.0-blue"></a>
   <img alt="Formats: GIF and MP4" src="https://img.shields.io/badge/Formats-GIF%20%2B%20MP4-7156cf">
   <img alt="18 languages" src="https://img.shields.io/badge/Languages-18-teal">
+  <a href="https://ko-fi.com/arselanmoney"><img alt="Buy me a coffee" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-ff5e5b?logo=kofi&amp;logoColor=white"></a>
   <a href="https://github.com/arselanmoney/LoopDrop/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/arselanmoney/LoopDrop"></a>
   <a href="https://github.com/arselanmoney/LoopDrop/commits/main/"><img alt="Last commit" src="https://img.shields.io/github/last-commit/arselanmoney/LoopDrop"></a>
 </p>
@@ -19,6 +20,8 @@
 <p align="center">
   <a href="#overview">Overview</a> · <a href="#repository-layout">Repository layout</a> · <a href="#quick-start">Quick start</a> · <a href="#license">License</a> · <a href="./README.md">中文</a> · <strong>English</strong>
 </p>
+
+If LoopDrop helped you save a favorite clip, you can [buy me a coffee](https://ko-fi.com/arselanmoney) to help cover hosting and bandwidth. Each coffee is US$1. Tips are optional.
 
 ## Sponsor
 
@@ -92,8 +95,8 @@ For local development, install Node.js 22.14+ and FFmpeg with FFprobe. Run `node
 
 ### Limits and privacy
 
-- The homepage counts each public IP once. Shared connections may count as one, and switching networks may increase the count. Analytics store a keyed IP digest, region, initial referral category, timestamps and sponsor click status. Raw IP addresses are excluded.
-- The [admin dashboard](./deploy/README.md#管理后台) on server installations provides a visitor map, traffic channels, download trends and CSV exports. Sponsor clicks count once per IP per day, resetting at midnight UTC+8. The dashboard separates daily sums from unique IPs across the selected period.
+- The homepage counts each public IP once. Shared connections may count as one, and switching networks may increase the count. Analytics store a keyed IP digest, region, initial referral category, timestamps and click activity for sponsor and tip links. Raw IP addresses are excluded.
+- The [admin dashboard](./deploy/README.md#管理后台) on server installations provides a visitor map, traffic channels, download trends and CSV exports. Sponsor and tip clicks each count once per IP per day, resetting at midnight UTC+8. Tip counts cover clicks on the hosted site only. Direct README links and payment details are excluded.
 - The server counts GIF and MP4 downloads together. The homepage keeps the 30 most recently downloaded clips and the 30 most downloaded clips. A clip that appears on both lists is stored once. GIF and MP4 exports of the same source share one card, with the latest publicly shared file for each format. Select a format to download it or click the thumbnail for the most recent version. Each download still counts. Links expire when clips leave both lists.
 - The leaderboard awards gold, silver and bronze to the three most downloaded clips. More recent downloads break ties. You can also sort by the latest download in your browser’s time zone. Filter by GIF or MP4 to count only that format, or choose All to combine both. Downloads shared publicly and saves from the leaderboard count toward rankings. Private downloads only contribute to the site total.
 - **Public sharing is on by default for public posts and the sample.** Uncheck the box before downloading to keep the file private. Your browser remembers your choice. If you choose **Smaller file**, others get that complete smaller GIF. Direct MP4 links and browser-only conversions stay out of the gallery. Only share files you have permission to publish.

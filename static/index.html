@@ -81,6 +81,24 @@ nav { display: flex; align-items: center; gap: 12px; color: var(--muted) }
 nav button { min-height: 42px; padding: 0 9px; border-radius: 12px; font-size: .9rem; font-weight: 550; gap: 7px; color: color-mix(in srgb, var(--ink) 32%, var(--muted)) }
 nav .icon { width: 18px; height: 18px; stroke-width: 1.9 }
 #github { min-width: 40px; min-height: 40px; border-radius: 12px; color: var(--ink); font-size: .9rem; font-weight: 600 }
+.coffee, #recentDownloads a.coffee {
+  background: #ffe9cd; color: #853b09; font-size: .895rem; font-weight: 650;
+  min-height: 40px; border-radius: 12px; padding: 6px 13px; gap: 6px;
+}
+:root[data-theme="dark"] .coffee { background: #442c21; color: #ffd098 }
+.coffee:hover, #recentDownloads a.coffee:hover { box-shadow: inset 0 0 0 1px currentColor }
+#coffeePrompt {
+  display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--line);
+  font-size: .84rem; color: var(--muted); margin-top: 12px; padding-top: 12px; line-height: 1.5;
+}
+#coffeeNote { flex: 1; overflow-wrap: anywhere }
+#coffeePrompt a { max-width: 52%; text-align: center; overflow-wrap: anywhere }
+#recentDownloads a.coffee { position: relative; font-size: .8rem; margin-top: 3px; padding: 5px }
+@media (max-width: 1080px) {
+  nav .coffee span { display: none }
+  nav .coffee { width: 40px; padding: 0 }
+  nav [data-open="history"] span, nav [data-open="help"] span { display: none }
+}
 #github svg { width: 20px; height: 20px; fill: currentColor }
 #github:hover { color: var(--blue); background: var(--soft) }
 @media (min-width: 901px) {
@@ -474,7 +492,7 @@ footer button { text-align: end }
   #languages .dialog-top { padding-inline: 4px }
   #result .player { height: clamp(196px,32svh,310px) }
 }
-@media(max-width: 335px) {
+@media(max-width: 399px) {
   .brand { font-size: 0; gap: 0 }
 }
 
@@ -494,6 +512,7 @@ footer button { text-align: end }
       <symbol viewBox="0 0 24 24" id="i-sun"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
       <symbol viewBox="0 0 24 24" id="i-help"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.2a2.85 2.85 0 1 1 4.6 2.23c-1.28.92-1.8 1.2-1.8 2.47m0 3.1h.01"/></symbol>
       <symbol viewBox="0 0 24 24" id="i-close"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+      <symbol viewBox="0 0 24 24" id="i-coffee"><path d="M3 8h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 9h1.5a3.5 3.5 0 1 1 0 7H17M6 3v2m4-3v3m4-2v2"/></symbol>
       <symbol viewBox="0 0 24 24" id="i-download"><path d="M12 3v12m-5-5 5 5 5-5M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/></symbol>
       <symbol viewBox="0 0 24 24" id="i-share"><path d="M12 15V2m0 0 4.5 4.5M12 2 7.5 6.5M7 10H5.5A1.5 1.5 0 0 0 4 11.5V20a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.5a1.5 1.5 0 0 0-1.5-1.5H17"/></symbol>
       <symbol viewBox="0 0 24 24" id="i-play"><path d="M8 5c0-.8.7-1.2 1.4-.8l10.2 7c.6.4.6 1.2 0 1.6l-10.2 7c-.7.4-1.4 0-1.4-.8Z" fill="currentColor"/></symbol>
@@ -513,6 +532,7 @@ footer button { text-align: end }
   <header>
     <a dir="ltr" class="brand" href="" aria-label="LoopDrop 首页"><img width="40" height="40" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJsdWUiIHgxPSI4IiB5MT0iNiIgeDI9IjQwIiB5Mj0iNDMiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iIzY4OTdmZiIvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiMzMTY2ZmUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyMzQ2ZTUiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZyb250IiB4MT0iMCIgeDI9IjEiIHkxPSIwIiB5Mj0iMSI+CiAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiNmZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNjY2RkZmYiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI0NiIgaGVpZ2h0PSI0NiIgeD0iMSIgeT0iMSIgZmlsbD0idXJsKCNibHVlKSIgcng9IjE0Ii8+CiAgPHBhdGggZD0iTTIzLjkgMjRjLTIuOC00LjQtNS4xLTcuNi04LjktNy42LTQgMC02LjcgMy41LTYuNyA3LjZzMi43IDcuNiA2LjcgNy42YzMuOCAwIDYuMy0zLjMgOS03LjZzNS4yLTcuNiA5LTcuNmM0IDAgNi43IDMuNSA2LjcgNy42cy0yLjcgNy42LTYuNyA3LjZjLTMuOCAwLTYuMy0zLjMtOS4xLTcuNloiIHN0cm9rZT0idXJsKCNmcm9udCkiIHN0cm9rZS13aWR0aD0iNC40Ii8+CiAgPHBhdGggZD0iTTE1IDMxLjZjMy44IDAgNi4zLTMuMyA5LTcuNnM1LjItNy42IDktNy42IiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjQuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPg0K" alt="">LoopDrop</a>
     <nav aria-label="工具">
+      <a class="coffee" href="https://ko-fi.com/arselanmoney" target="_blank" rel="noopener noreferrer" aria-label="在 Ko-fi 上打赏 LoopDrop"><svg class="icon" aria-hidden="true"><use href="#i-coffee"/></svg><span>打赏</span></a>
       <a id="github" dir="ltr" href="https://github.com/arselanmoney/LoopDrop" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 上给 LoopDrop 点 Star">
         <!-- GitHub Octicons, mark-github-16 https://github.com/primer/octicons
 MIT License
@@ -603,6 +623,7 @@ SOFTWARE.
             <button id="share" class="secondary" title="分享或保存到相册" hidden><svg class="icon share" aria-hidden="true"><use href="#i-share"/></svg><span>分享</span></button>
           </div>
           <p id="tip" aria-live="polite"></p>
+          <div id="coffeePrompt" hidden><span id="coffeeNote"></span><a class="coffee" href="https://ko-fi.com/arselanmoney" target="_blank" rel="noopener noreferrer" aria-label="在 Ko-fi 上打赏 LoopDrop"><svg class="icon" aria-hidden="true"><use href="#i-coffee"/></svg><span>打赏</span></a></div>
           <button id="retry" hidden>重新生成</button>
         </div>
       </article>
@@ -1199,8 +1220,10 @@ const translations = {
     "recentDownloads": "最近 30 条下载",
     "noDownloads": "暂时还没有公开分享的文件。",
     "github": "在 GitHub 上给 LoopDrop 点 Star",
+    "coffee": "打赏",
+    "coffeeNote": "请我喝杯咖啡，帮忙分担服务器和带宽费用。",
     "visits": "累计独立 IP",
-    "visitPrivacy": "累计访客按 IP 去重，广告点击按北京时间每天每个 IP 计一次。统计保存带密钥的 IP 摘要、国家或地区、来源渠道、访问时间及点击状态，不保存明文 IP。按日去重明细保留 90 天。",
+    "visitPrivacy": "累计访客按 IP 去重，广告和打赏按钮的点击分别按北京时间每天每个 IP 计一次。统计保存带密钥的 IP 摘要、国家或地区、来源渠道、访问时间及点击状态，不保存明文 IP。按日去重明细保留 90 天。",
     "title": "{x} 动图下载器",
     "subtitle": "粘贴 X（Twitter）帖子链接，保存为 GIF 动图或 MP4 视频",
     "language": "语言",
@@ -1307,8 +1330,10 @@ const translations = {
     "recentDownloads": "最近 30 筆下載",
     "noDownloads": "暫時還沒有公開分享的檔案。",
     "github": "在 GitHub 上為 LoopDrop 加星",
+    "coffee": "打賞",
+    "coffeeNote": "請我喝杯咖啡，幫忙分擔伺服器和頻寬費用。",
     "visits": "累計不重複 IP",
-    "visitPrivacy": "累計訪客依 IP 去重，廣告點擊依北京時間每天每個 IP 計一次。統計儲存加密鑰的 IP 摘要、國家或地區、來源管道、造訪時間與點擊狀態，不儲存原始 IP。每日去重明細保留 90 天。",
+    "visitPrivacy": "累計訪客依 IP 去重，廣告和打賞按鈕的點擊分別依北京時間每天每個 IP 計一次。統計儲存加密鑰的 IP 摘要、國家或地區、來源管道、造訪時間與點擊狀態，不儲存原始 IP。每日去重明細保留 90 天。",
     "title": "{x} 動圖下載器",
     "subtitle": "貼上 X（Twitter）貼文連結，儲存為 GIF 動圖或 MP4 影片",
     "language": "語言",
@@ -1415,8 +1440,10 @@ const translations = {
     "recentDownloads": "Last 30 downloads",
     "noDownloads": "No public files have been shared yet.",
     "github": "Star LoopDrop on GitHub",
+    "coffee": "Tip",
+    "coffeeNote": "Buy me a coffee to help cover hosting and bandwidth.",
     "visits": "Unique IPs",
-    "visitPrivacy": "Visits count once per IP. Ad clicks count once per IP each day (UTC+8). Analytics store a keyed IP hash, country or region, referral category, visit times and click status, without raw IPs. Daily IP records expire after 90 days.",
+    "visitPrivacy": "Visits count once per IP. Ad and tip clicks each count once per IP each day (UTC+8). Analytics store a keyed IP hash, country or region, referral category, visit times and click status, without raw IPs. Daily IP records expire after 90 days.",
     "title": "{x} GIF Downloader",
     "subtitle": "Paste a link to an X (Twitter) post to save a GIF or MP4.",
     "language": "Language",
@@ -1523,8 +1550,10 @@ const translations = {
     "recentDownloads": "最近のダウンロード30件",
     "noDownloads": "まだファイルは共有されていません。",
     "github": "GitHub で LoopDrop にスターを付ける",
+    "coffee": "支援する",
+    "coffeeNote": "コーヒー1杯分のご支援がサーバー代や通信費の助けになります。",
     "visits": "累計ユニークIP数",
-    "visitPrivacy": "訪問者はIPごとに1回、広告クリックは1日（UTC+8）にIPごとに1回集計します。IPの鍵付きハッシュ、国・地域、流入経路、訪問時刻、クリック有無を保存し、生のIPは保存しません。日別データは90日間保持します。",
+    "visitPrivacy": "訪問者はIPごとに1回、広告と支援ボタンのクリックはそれぞれ1日（UTC+8）にIPごとに1回集計します。IPの鍵付きハッシュ、国・地域、流入経路、訪問時刻、クリック有無を保存し、生のIPは保存しません。日別データは90日間保持します。",
     "title": "{x} GIF ダウンローダー",
     "subtitle": "X（Twitter）の投稿リンクを貼り付けて、GIF や MP4 を保存",
     "language": "言語",
@@ -1631,8 +1660,10 @@ const translations = {
     "recentDownloads": "최근 다운로드 30건",
     "noDownloads": "아직 공유된 파일이 없습니다.",
     "github": "GitHub에서 LoopDrop에 스타 주기",
+    "coffee": "후원하기",
+    "coffeeNote": "커피 한 잔으로 서버와 트래픽 비용을 보태 주세요.",
     "visits": "누적 고유 IP 수",
-    "visitPrivacy": "방문자는 IP당 한 번, 광고 클릭은 하루(UTC+8) IP당 한 번 집계합니다. 원본 IP 대신 키 기반 IP 해시, 국가·지역, 유입 경로, 방문 시간과 클릭 여부를 저장합니다. 일별 기록은 90일 보관합니다.",
+    "visitPrivacy": "방문자는 IP당 한 번, 광고와 후원 버튼 클릭은 각각 하루(UTC+8) IP당 한 번 집계합니다. 원본 IP 대신 키 기반 IP 해시, 국가·지역, 유입 경로, 방문 시간과 클릭 여부를 저장합니다. 일별 기록은 90일 보관합니다.",
     "title": "{x} GIF 다운로더",
     "subtitle": "X(트위터) 게시물 링크를 붙여넣고 GIF 또는 MP4로 저장하세요.",
     "language": "언어",
@@ -1739,8 +1770,10 @@ const translations = {
     "recentDownloads": "Últimas 30 descargas",
     "noDownloads": "Aún no se han compartido archivos completos.",
     "github": "Dale una estrella a LoopDrop en GitHub",
+    "coffee": "Apoyar",
+    "coffeeNote": "Invítame a un café para ayudar a cubrir el servidor y el ancho de banda.",
     "visits": "IP únicas",
-    "visitPrivacy": "Se cuenta una visita por IP y un clic publicitario por IP al día (UTC+8). Guardamos un hash con clave de la IP, región, canal, horas de visita y estado del clic. Los datos diarios se guardan 90 días.",
+    "visitPrivacy": "Se cuenta una visita por IP y un clic en cada botón de publicidad y de apoyo por IP al día (UTC+8). Guardamos un hash con clave de la IP, región, canal, horas de visita y estado del clic. Los datos diarios se guardan 90 días.",
     "title": "Descargar GIF de {x}",
     "subtitle": "Pega el enlace de una publicación de X (Twitter) para guardar un GIF o un MP4.",
     "language": "Idioma",
@@ -1847,8 +1880,10 @@ const translations = {
     "recentDownloads": "30 derniers téléchargements",
     "noDownloads": "Aucun fichier complet partagé pour le moment.",
     "github": "Donner une étoile à LoopDrop sur GitHub",
+    "coffee": "Soutenir",
+    "coffeeNote": "Offrez-moi un café pour contribuer aux frais de serveur et de bande passante.",
     "visits": "IP uniques",
-    "visitPrivacy": "Une visite par IP et un clic publicitaire par IP et par jour (UTC+8). Nous conservons une empreinte à clé de l’IP, la région, le canal, les heures de visite et les clics. Les données journalières sont conservées 90 jours.",
+    "visitPrivacy": "Une visite par IP et un clic sur chacun des boutons de publicité et de soutien par IP et par jour (UTC+8). Nous conservons une empreinte à clé de l’IP, la région, le canal, les heures de visite et les clics. Les données journalières sont conservées 90 jours.",
     "title": "Télécharger un GIF de {x}",
     "subtitle": "Collez le lien d’une publication X (Twitter) pour enregistrer un GIF ou un MP4.",
     "language": "Langue",
@@ -1955,8 +1990,10 @@ const translations = {
     "recentDownloads": "Letzte 30 Downloads",
     "noDownloads": "Noch keine vollständigen Dateien geteilt.",
     "github": "LoopDrop auf GitHub einen Stern geben",
+    "coffee": "Trinkgeld",
+    "coffeeNote": "Ein Kaffee hilft mir, Server und Bandbreite zu bezahlen.",
     "visits": "Eindeutige IPs",
-    "visitPrivacy": "Besuche zählen einmal pro IP, Anzeigenklicks einmal pro IP und Tag (UTC+8). Gespeichert werden ein IP-Hash mit Schlüssel, Region, Quelle, Besuchszeiten und Klickstatus. Tagesdaten bleiben 90 Tage erhalten.",
+    "visitPrivacy": "Besuche zählen einmal pro IP, Klicks auf Werbung und Trinkgeld jeweils einmal pro IP und Tag (UTC+8). Gespeichert werden ein IP-Hash mit Schlüssel, Region, Quelle, Besuchszeiten und Klickstatus. Tagesdaten bleiben 90 Tage erhalten.",
     "title": "{x} GIF-Downloader",
     "subtitle": "Füge einen Link zu einem Beitrag auf X (Twitter) ein und speichere ein GIF oder MP4.",
     "language": "Sprache",
@@ -2063,8 +2100,10 @@ const translations = {
     "recentDownloads": "Últimos 30 downloads",
     "noDownloads": "Ainda não há arquivos completos compartilhados.",
     "github": "Dê uma estrela ao LoopDrop no GitHub",
+    "coffee": "Apoiar",
+    "coffeeNote": "Pague um café para ajudar com os custos de servidor e tráfego.",
     "visits": "IPs únicos",
-    "visitPrivacy": "Uma visita por IP e um clique em anúncio por IP ao dia (UTC+8). Guardamos o hash com chave do IP, região, canal, horários das visitas e estado do clique. Os registros diários duram 90 dias.",
+    "visitPrivacy": "Uma visita por IP e um clique em cada botão de anúncio e apoio por IP ao dia (UTC+8). Guardamos o hash com chave do IP, região, canal, horários das visitas e estado do clique. Os registros diários duram 90 dias.",
     "title": "Baixar GIF do {x}",
     "subtitle": "Cole o link de uma publicação do X (Twitter) para salvar um GIF ou MP4.",
     "language": "Idioma",
@@ -2171,8 +2210,10 @@ const translations = {
     "recentDownloads": "Ultimi 30 download",
     "noDownloads": "Nessun file completo condiviso finora.",
     "github": "Dai una stella a LoopDrop su GitHub",
+    "coffee": "Sostieni",
+    "coffeeNote": "Offrimi un caffè per contribuire alle spese del server e della banda.",
     "visits": "IP unici",
-    "visitPrivacy": "Una visita per IP e un clic pubblicitario per IP al giorno (UTC+8). Salviamo hash IP con chiave, regione, canale, orari di visita e stato dei clic. I dati giornalieri durano 90 giorni.",
+    "visitPrivacy": "Una visita per IP e un clic su ciascun pulsante di pubblicità e sostegno per IP al giorno (UTC+8). Salviamo hash IP con chiave, regione, canale, orari di visita e stato dei clic. I dati giornalieri durano 90 giorni.",
     "title": "Scarica GIF da {x}",
     "subtitle": "Incolla il link di un post di X (Twitter) per salvare una GIF o un MP4.",
     "language": "Lingua",
@@ -2279,8 +2320,10 @@ const translations = {
     "recentDownloads": "Laatste 30 downloads",
     "noDownloads": "Er zijn nog geen volledige bestanden gedeeld.",
     "github": "Geef LoopDrop een ster op GitHub",
+    "coffee": "Steunen",
+    "coffeeNote": "Trakteer me op koffie en help de serverkosten en het dataverkeer te betalen.",
     "visits": "Unieke IP-adressen",
-    "visitPrivacy": "Een bezoek per IP en één advertentieklik per IP per dag (UTC+8). We bewaren een IP-hash met sleutel, regio, kanaal, bezoektijden en klikstatus. Daggegevens blijven 90 dagen bewaard.",
+    "visitPrivacy": "Een bezoek per IP en één klik op zowel de advertentie- als de steunknop per IP per dag (UTC+8). We bewaren een IP-hash met sleutel, regio, kanaal, bezoektijden en klikstatus. Daggegevens blijven 90 dagen bewaard.",
     "title": "{x} GIF-downloader",
     "subtitle": "Plak een link naar een bericht op X (Twitter) en sla de GIF of MP4 op.",
     "language": "Taal",
@@ -2387,8 +2430,10 @@ const translations = {
     "recentDownloads": "Последние 30 скачиваний",
     "noDownloads": "Пока никто не поделился полным файлом.",
     "github": "Поставить звезду LoopDrop на GitHub",
+    "coffee": "Поддержать",
+    "coffeeNote": "Угостите меня кофе, чтобы помочь оплатить сервер и трафик.",
     "visits": "Уникальные IP",
-    "visitPrivacy": "Один визит на IP и один клик по рекламе на IP в день (UTC+8). Храним хеш IP с ключом, регион, источник, время визитов и факт клика. Дневные записи хранятся 90 дней.",
+    "visitPrivacy": "Один визит на IP и по одному клику по рекламе и кнопке поддержки на IP в день (UTC+8). Храним хеш IP с ключом, регион, источник, время визитов и факт клика. Дневные записи хранятся 90 дней.",
     "title": "Скачать GIF из {x}",
     "subtitle": "Вставьте ссылку на пост в X (Twitter), чтобы сохранить GIF или MP4.",
     "language": "Язык",
@@ -2495,8 +2540,10 @@ const translations = {
     "recentDownloads": "Son 30 indirme",
     "noDownloads": "Henüz tam dosya paylaşılmadı.",
     "github": "GitHub’da LoopDrop’a yıldız ver",
+    "coffee": "Destekle",
+    "coffeeNote": "Bir kahve ısmarlayarak sunucu ve bant genişliği giderlerine katkıda bulunun.",
     "visits": "Benzersiz IP sayısı",
-    "visitPrivacy": "Ziyaretler IP başına bir kez, reklam tıklamaları günlük (UTC+8) IP başına bir kez sayılır. Anahtarlı IP özeti, bölge, kaynak, ziyaret saatleri ve tıklama durumu saklanır. Günlük kayıtlar 90 gün tutulur.",
+    "visitPrivacy": "Ziyaretler IP başına bir kez, reklam ve destek tıklamaları ayrı ayrı günlük (UTC+8) IP başına bir kez sayılır. Anahtarlı IP özeti, bölge, kaynak, ziyaret saatleri ve tıklama durumu saklanır. Günlük kayıtlar 90 gün tutulur.",
     "title": "{x} GIF İndirici",
     "subtitle": "Bir GIF veya MP4 kaydetmek için X (Twitter) gönderisinin bağlantısını yapıştırın.",
     "language": "Dil",
@@ -2603,8 +2650,10 @@ const translations = {
     "recentDownloads": "آخر 30 تنزيلات",
     "noDownloads": "لم يشارك أحد ملفًا كاملًا بعد.",
     "github": "امنح LoopDrop نجمة على GitHub",
+    "coffee": "ادعمنا",
+    "coffeeNote": "ساهم بفنجان قهوة في تغطية تكاليف الخادم ونقل البيانات.",
     "visits": "عناوين IP الفريدة",
-    "visitPrivacy": "تُحسب الزيارة مرة لكل IP والنقرة الإعلانية مرة يوميًا لكل IP بتوقيت UTC+8. نحفظ بصمة العنوان بمفتاح والمنطقة وقناة الوصول وأوقات الزيارة وحالة النقر. تُحفظ السجلات اليومية لمدة 90 يومًا.",
+    "visitPrivacy": "تُحسب الزيارة مرة لكل IP والنقرات على كل من الإعلان وزر الدعم مرة يوميًا لكل IP بتوقيت UTC+8. نحفظ بصمة العنوان بمفتاح والمنطقة وقناة الوصول وأوقات الزيارة وحالة النقر. تُحفظ السجلات اليومية لمدة 90 يومًا.",
     "title": "تنزيل GIF من {x}",
     "subtitle": "ألصق رابط منشور من X (تويتر) لحفظ صورة GIF أو فيديو MP4.",
     "language": "اللغة",
@@ -2711,8 +2760,10 @@ const translations = {
     "recentDownloads": "पिछले 30 डाउनलोड",
     "noDownloads": "अभी तक कोई पूरी फ़ाइल साझा नहीं की गई है।",
     "github": "GitHub पर LoopDrop को स्टार दें",
+    "coffee": "सहयोग करें",
+    "coffeeNote": "एक कॉफ़ी देकर सर्वर और बैंडविड्थ का खर्च उठाने में मदद करें।",
     "visits": "अलग-अलग IP",
-    "visitPrivacy": "प्रति IP एक विज़िट और प्रतिदिन (UTC+8) एक विज्ञापन क्लिक गिना जाता है। कुंजी वाला IP हैश, क्षेत्र, स्रोत, विज़िट समय और क्लिक की स्थिति रखी जाती है। दैनिक रिकॉर्ड 90 दिन रखे जाते हैं।",
+    "visitPrivacy": "प्रति IP एक विज़िट और प्रतिदिन (UTC+8) विज्ञापन और सहयोग बटन पर एक-एक क्लिक गिना जाता है। कुंजी वाला IP हैश, क्षेत्र, स्रोत, विज़िट समय और क्लिक की स्थिति रखी जाती है। दैनिक रिकॉर्ड 90 दिन रखे जाते हैं।",
     "title": "{x} GIF डाउनलोडर",
     "subtitle": "GIF या MP4 सेव करने के लिए X (Twitter) की पोस्ट का लिंक पेस्ट करें।",
     "language": "भाषा",
@@ -2819,8 +2870,10 @@ const translations = {
     "recentDownloads": "30 unduhan terbaru",
     "noDownloads": "Belum ada file lengkap yang dibagikan.",
     "github": "Beri bintang untuk LoopDrop di GitHub",
+    "coffee": "Dukung",
+    "coffeeNote": "Traktir saya kopi untuk membantu membayar server dan bandwidth.",
     "visits": "IP unik",
-    "visitPrivacy": "Kunjungan dihitung sekali per IP dan klik iklan sekali per IP per hari (UTC+8). Kami menyimpan hash IP berkunci, wilayah, sumber, waktu kunjungan dan status klik. Catatan harian disimpan 90 hari.",
+    "visitPrivacy": "Kunjungan dihitung sekali per IP dan klik iklan serta tombol dukungan masing-masing sekali per IP per hari (UTC+8). Kami menyimpan hash IP berkunci, wilayah, sumber, waktu kunjungan dan status klik. Catatan harian disimpan 90 hari.",
     "title": "Pengunduh GIF {x}",
     "subtitle": "Tempel tautan postingan X (Twitter) untuk menyimpan GIF atau MP4.",
     "language": "Bahasa",
@@ -2927,8 +2980,10 @@ const translations = {
     "recentDownloads": "30 รายการล่าสุด",
     "noDownloads": "ยังไม่มีใครแชร์ไฟล์ฉบับเต็ม",
     "github": "ให้ดาว LoopDrop บน GitHub",
+    "coffee": "สนับสนุน",
+    "coffeeNote": "เลี้ยงกาแฟสักแก้วเพื่อช่วยค่าเซิร์ฟเวอร์และแบนด์วิดท์",
     "visits": "จำนวน IP ที่ไม่ซ้ำ",
-    "visitPrivacy": "นับการเข้าชมครั้งเดียวต่อ IP และการคลิกโฆษณาวันละครั้งต่อ IP (UTC+8) จัดเก็บค่าแฮช IP แบบมีคีย์ ภูมิภาค แหล่งที่มา เวลาเข้าชม และสถานะการคลิก เก็บข้อมูลรายวัน 90 วัน",
+    "visitPrivacy": "นับการเข้าชมครั้งเดียวต่อ IP และการคลิกโฆษณาและปุ่มสนับสนุนแยกกันอย่างละหนึ่งครั้งต่อวันต่อ IP (UTC+8) จัดเก็บค่าแฮช IP แบบมีคีย์ ภูมิภาค แหล่งที่มา เวลาเข้าชม และสถานะการคลิก เก็บข้อมูลรายวัน 90 วัน",
     "title": "ดาวน์โหลด GIF จาก {x}",
     "subtitle": "วางลิงก์โพสต์จาก X (Twitter) เพื่อบันทึก GIF หรือ MP4",
     "language": "ภาษา",
@@ -3035,8 +3090,10 @@ const translations = {
     "recentDownloads": "30 lượt tải gần đây",
     "noDownloads": "Chưa có tệp đầy đủ nào được chia sẻ.",
     "github": "Gắn sao cho LoopDrop trên GitHub",
+    "coffee": "Ủng hộ",
+    "coffeeNote": "Mời tôi một ly cà phê để góp phần chi trả chi phí máy chủ và băng thông.",
     "visits": "IP duy nhất",
-    "visitPrivacy": "Mỗi IP được tính một lượt truy cập và một lượt nhấp quảng cáo mỗi ngày (UTC+8) cho phần quảng cáo. Lưu mã băm IP có khóa, khu vực, nguồn, thời gian truy cập và trạng thái nhấp. Dữ liệu hằng ngày được giữ 90 ngày.",
+    "visitPrivacy": "Mỗi IP được tính một lượt truy cập và mỗi ngày một lượt nhấp cho quảng cáo và một lượt cho nút ủng hộ (UTC+8). Lưu mã băm IP có khóa, khu vực, nguồn, thời gian truy cập và trạng thái nhấp. Dữ liệu hằng ngày được giữ 90 ngày.",
     "title": "Tải GIF từ {x}",
     "subtitle": "Dán liên kết bài đăng trên X (Twitter) để lưu GIF hoặc MP4.",
     "language": "Ngôn ngữ",
@@ -3256,6 +3313,11 @@ function setLanguage(pref) {
   label(document.querySelector('.brand'), 'LoopDrop');
   label(document.querySelector('nav'), 'LoopDrop');
   label($('github'), t('github'), true);
+  $('coffeeNote').textContent = t('coffeeNote');
+  for (const link of document.querySelectorAll('.coffee')) {
+    link.querySelector('span').textContent = t('coffee');
+    label(link, t('coffee') + ' · LoopDrop · Ko-fi', true);
+  }
   for (const key of ['partnerName', 'partnerTag', 'partnerOffer', 'shareHint']) $(key).textContent = t(key);
   renderVisits();
   renderDownloads();
@@ -3391,7 +3453,9 @@ video.addEventListener('loadeddata', () => {
 });
 const download = $('download');
 download.addEventListener('click', event => {
-  if (staticMode || event.defaultPrevented || !status.file || !current || !download.hasAttribute('href')) return;
+  if (event.defaultPrevented || !status.file || !current || !download.hasAttribute('href')) return;
+  $('coffeePrompt').hidden = false;
+  if (staticMode) return;
   const shareFull = canShareFull();
   if (!status.file.blobUrl) {
     // The attachment route counts completed responses itself.
@@ -3458,6 +3522,7 @@ function reset() {
   backdrop.getContext('2d').clearRect(0, 0, 32, 32);
   image.hidden = true;
   image.removeAttribute('src');
+  $('coffeePrompt').hidden = true;
   download.removeAttribute('href');
   for (const file of files.values()) if (file.blobUrl) URL.revokeObjectURL(file.blobUrl);
   files.clear();
@@ -3586,6 +3651,7 @@ async function selectFormat(next) {
   preview();
   const cached = files.get(kind);
   if (cached) { enableDownload(cached); return; }
+  $('coffeePrompt').hidden = true;
   download.removeAttribute('href');
   download.setAttribute('aria-disabled', 'true');
   download.classList.add('loading');
@@ -3632,7 +3698,11 @@ on('share', async () => {
   if (!shareFile) return;
   // Share synchronously on a fresh tap. Downloads or conversion cannot be
   // awaited before opening the share sheet in iOS Safari.
-  try { await navigator.share({ files: [shareFile] }); }
+  try {
+    const shared = shareFile;
+    await navigator.share({ files: [shared] });
+    if (shared === shareFile) $('coffeePrompt').hidden = false;
+  }
   catch (error) {
     if (error.name !== 'AbortError') message('shareFailed', true);
   }
@@ -3801,12 +3871,14 @@ function referral() {
   return 'other';
 }
 
-function trackSponsor(event) {
+function trackOutbound(event) {
   if (!event.isTrusted || (event.type==='auxclick' && event.button!==1)) return;
-  fetch('/api/sponsor-click', {
+  const link = event.target.closest('.coffee, .partner a');
+  if (!link || event.defaultPrevented) return;
+  fetch(link.matches('.coffee') ? '/api/tip-click' : '/api/sponsor-click', {
     method:'POST', keepalive:true, credentials:'omit', headers:{'Content-Type':'application/json'},
     body:JSON.stringify({source:referral()})
-  }).catch(()=>{}); // Always follow the sponsor link, even if reporting fails.
+  }).catch(()=>{}); // Always follow the link, even if reporting fails.
 }
 
 async function recordVisit() {
@@ -3852,7 +3924,13 @@ function galleryLink(item, compact = false) {
   a.title = caption + ' · ' + mb(item.size);
   a.setAttribute('aria-label', a.title);
   a.append(download.querySelector('.icon.download').cloneNode(true), compact ? ext.toUpperCase() : caption);
-  a.addEventListener('click', () => setTimeout(refreshDownloads, 1500));
+  a.addEventListener('click', event => {
+    if (event.defaultPrevented) return;
+    // Keep one optional link under the most recently saved gallery item.
+    $('recentDownloads').querySelector('.coffee')?.remove();
+    a.closest('li').append(document.querySelector('nav .coffee').cloneNode(true));
+    setTimeout(refreshDownloads, 1500);
+  });
   return a;
 }
 
@@ -3959,9 +4037,8 @@ async function refreshDownloads(event) {
 
 setLanguage(preference);
 if (!staticMode) {
-  const partner = document.querySelector('.partner a');
-  partner.addEventListener('click',trackSponsor);
-  partner.addEventListener('auxclick',trackSponsor);
+  document.addEventListener('click', trackOutbound);
+  document.addEventListener('auxclick', trackOutbound);
   document.addEventListener('visibilitychange', recordVisit);
   recordVisit();
   refreshDownloads();

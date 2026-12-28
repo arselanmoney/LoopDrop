@@ -38,6 +38,46 @@ function endpoint(service, counter = { recordDownload: () => 1, downloads: () =>
   };
 }
 
+test('Ko-fi clicks are private and independent of ads, deduplicated daily at UTC+8',async t=>{
+  const folder=await mkdtemp(join(tmpdir(),'loopdrop-tip-'));
+  let now=Date.parse('2026-12-27T23:59:59+08:00');
+  const counter=createCounter(join(folder,'stats.sqlite'),()=>now);
+  t.after(async()=>{counter.close();await rm(folder,{recursive:true,force:true})});
+  const call=endpoint({},counter), tip='/api/tip-click';
+  assert.equal((await call(tip,{amount:1})).status,400);
+  assert.equal((await call(tip,{source:'bad'})).status,400);
+  assert.equal((await call(tip,{}, {'sec-fetch-site':'cross-site'})).status,403);
+  assert.equal(counter.report(0).tipClicks,0);
+  assert.deepEqual((await call(tip,{source:'github'})).json,{ok:true});
+  counter.close();
+  await call(tip,{});
+  assert.equal(counter.report(1).adClicks,0);
+  await call('/api/sponsor-click',{});
+  counter.record('192.0.2.1',{tip:true});
+  counter.record('::ffff:192.0.2.1',{tip:true});
+  const today=counter.report(1);
+  assert.deepEqual([today.visitors,today.adClicks,today.todayTips,today.tipClicks],[2,1,2,2]);
+  now+=1000;
+  assert.equal(counter.report(7).todayTips,0);
+  await call(tip,{});
+  assert.equal(counter.report(1).tipClicks,1);
+  const week=counter.report(7);
+  assert.deepEqual(week.timeline.map(d=>d.tips),[2,1]);
+  assert.equal(week.tipClicks,3);
+  now+=91*86400000;
+  assert.equal(counter.report(90).tipClicks,0);
+  assert.equal(counter.report(0).tipClicks,3);
+});
+
+test('Ko-fi links open separately and only the admin dashboard shows tip statistics',async()=>{
+  const call=endpoint({});
+  const page=(await call('/')).data.toString();
+  assert.equal((page.match(/href="https:\/\/ko-fi\.com\/arselanmoney" target="_blank" rel="noopener noreferrer"/g)||[]).length,2);
+  assert.match(page,/id="coffeePrompt" hidden/);
+  assert.doesNotMatch(page,/id="todayTips"/);
+  assert.match((await call('/admin')).data.toString(),/id="todayTips"/);
+});
+
 test('daily sponsor clicks reset at UTC+8 midnight and retain historical totals after restart and pruning',async t=>{
   const folder=await mkdtemp(join(tmpdir(),'loopdrop-analytics-'));
   let now=Date.parse('2026-12-27T23:59:59+08:00');

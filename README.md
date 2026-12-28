@@ -12,6 +12,7 @@
   <a href="./LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/License-AGPL--3.0-blue"></a>
   <img alt="Formats: GIF and MP4" src="https://img.shields.io/badge/Formats-GIF%20%2B%20MP4-7156cf">
   <img alt="18 languages" src="https://img.shields.io/badge/Languages-18-teal">
+  <a href="https://ko-fi.com/arselanmoney"><img alt="请我喝杯咖啡" src="https://img.shields.io/badge/%E8%AF%B7%E6%88%91%E5%96%9D%E6%9D%AF%E5%92%96%E5%95%A1-ff5e5b?logo=kofi&amp;logoColor=white"></a>
   <a href="https://github.com/arselanmoney/LoopDrop/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/arselanmoney/LoopDrop"></a>
   <a href="https://github.com/arselanmoney/LoopDrop/commits/main/"><img alt="Last commit" src="https://img.shields.io/github/last-commit/arselanmoney/LoopDrop"></a>
 </p>
@@ -19,6 +20,8 @@
 <p align="center">
   <a href="#项目简介">项目简介</a> · <a href="#仓库结构">仓库结构</a> · <a href="#快速入口">快速入口</a> · <a href="#许可证">许可证</a> · <strong>中文</strong> · <a href="./README.en.md">English</a>
 </p>
+
+如果 LoopDrop 帮你保存了喜欢的动图，欢迎[请我喝杯咖啡](https://ko-fi.com/arselanmoney)，帮忙分担服务器和带宽费用。每杯 1 美元，打赏完全自愿。
 
 ## 赞助商
 
@@ -84,8 +87,8 @@ docker compose up -d --build
 
 ### 使用限制与隐私
 
-- 首页按公网 IP 累计去重，同一 IP 刷新、再次访问只计一次。共用网络出口的用户可能合并计数，切换网络可能重复计数。统计保存带密钥的 IP 摘要、地区、首次来源渠道、时间和广告点击状态，不保存明文 IP。
-- 服务器版的 [管理后台](./deploy/README.md#管理后台) 提供访客地图、来源、下载趋势及 CSV 导出。赞助商点击每天北京时间 00:00 重新按 IP 去重，跨天的点击合计和独立点击 IP 分开显示。
+- 首页按公网 IP 累计去重，同一 IP 刷新、再次访问只计一次。共用网络出口的用户可能合并计数，切换网络可能重复计数。统计保存带密钥的 IP 摘要、地区、首次来源渠道、时间、广告和打赏按钮的点击状态，不保存明文 IP。
+- 服务器版的 [管理后台](./deploy/README.md#管理后台) 提供访客地图、来源、下载趋势及 CSV 导出。广告和打赏按钮的点击分别按 IP 去重，每天北京时间 00:00 重计。打赏统计只包括网站内的点击，不含 README 直达链接或实际收款信息。
 - 服务器版累计统计 GIF 和 MP4 下载次数。首页分别保留最近下载的 30 段视频和下载次数最多的 30 段视频。两榜重叠的视频只存一份。同一源视频的 GIF 和 MP4 共用一张卡片，每种格式保留最近公开分享的版本。点格式按钮保存对应的完整文件，点缩略图保存最近分享的格式。每次下载仍计入总数，条目移出两个榜单后原链接失效。
 - 排行榜默认按下载次数排序，前三名显示金、银、铜牌。次数相同的按最近下载时间排序，也可以切换到「最近下载」。时间按浏览器时区显示。选择 GIF 或 MP4 只统计该格式，选择「全部」合计两种格式。公开分享的下载和从榜单保存的文件都计入排名，未公开的下载只计入全站总数。
 - **公开帖子和示例默认勾选「公开分享」。** 如需仅自己保存，请在下载前取消勾选。浏览器会记住选择。选择「小体积」时，分享的是完整的小体积 GIF。MP4 直链和本地转换不会公开展示。请只分享有权公开的内容。

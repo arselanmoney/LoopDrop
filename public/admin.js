@@ -102,16 +102,16 @@ function drawTrend(){
   chart.replaceChildren();
   show('period',items.length?'近 '+items.length+' 天':'暂无记录');
   if(!items.length)return;
-  const top=Math.max(2,...items.map(d=>Math.max(d.visitors,d.gif+d.mp4,d.clicks)));
+  const top=Math.max(2,...items.map(d=>Math.max(d.visitors,d.gif+d.mp4,d.clicks,d.tips)));
   const step=580/items.length;
   const x=i=>46+(i+.5)*step;
   const y=v=>168-v/top*146;
-  const describe=d=>show('detail',short(d.day)+'　独立 IP '+fmt(d.visitors)+'　GIF '+fmt(d.gif)+'　MP4 '+fmt(d.mp4)+'　广告点击 '+fmt(d.clicks));
+  const describe=d=>show('detail',short(d.day)+'　独立 IP '+fmt(d.visitors)+'　GIF '+fmt(d.gif)+'　MP4 '+fmt(d.mp4)+'　广告点击 '+fmt(d.clicks)+'　打赏点击 '+fmt(d.tips));
   for(const n of [0,Math.round(top/2),top]){
     svg('line',{x1:46,x2:628,y1:y(n),y2:y(n),stroke:'#e3ebf6'},chart);
     svg('text',{x:40,y:y(n)+4,'text-anchor':'end'},chart).textContent=fmt(n);
   }
-  for(const [get,color] of [[d=>d.visitors,'#2869ed'],[d=>d.gif+d.mp4,'#15a596'],[d=>d.clicks,'#9455d9']]){
+  for(const [get,color] of [[d=>d.visitors,'#2869ed'],[d=>d.gif+d.mp4,'#15a596'],[d=>d.clicks,'#9455d9'],[d=>d.tips,'#df691e']]){
     const points=items.map((d,i)=>x(i)+','+y(get(d))).join(' ');
     svg('polyline',{points,fill:'none',stroke:color,'stroke-width':2.6,'stroke-linejoin':'round'},chart);
     if(items.length<=31)items.forEach((d,i)=>svg('circle',{cx:x(i),cy:y(get(d)),r:4,fill:color,stroke:'white'},chart));
@@ -150,13 +150,14 @@ function render(){
     return li;
   });
   $('gifLeaders').replaceChildren(...(leaders.length?leaders:[node('p','暂无公开 GIF')]));
-  for(const id of ['visitors','downloads','todayClicks','adClicks']) show(id,fmt(d[id]));
+  for(const id of ['visitors','downloads','todayClicks','adClicks','todayTips']) show(id,fmt(d[id]));
   show('coverage',d.visitors>d.tracked?'含 '+fmt(d.visitors-d.tracked)+' 个历史未归因 IP':'按所选时段去重');
   show('gallery','GIF '+fmt(d.gif)+' · MP4 '+fmt(d.mp4)+' · 互存 '+fmt(d.gallery));
   show('clicks','按日相加 · 时段去重 '+fmt(d.clicks)+' 个 IP');
+  show('tipClicks',(d.range?'所选时段':'累计')+' '+fmt(d.tipClicks)+' 次 · 每日按 IP 去重');
   show('rate',d.tracked?(d.clicks*100/d.tracked).toFixed(1)+'%':'—');
   show('updated','更新于 '+date(d.now)+' · 北京时间');
-  show('start','来源和广告统计自 '+date(d.started)+' 开始。历史访问和下载只计入累计总数。广告点击率仅统计有来源记录的访客。');
+  show('start','来源和广告统计自 '+date(d.started)+' 开始。历史访问和下载只计入累计总数。广告点击率仅统计有来源记录的访客。打赏点击仅统计站内 Ko-fi 按钮，不代表实际付款。');
   setOptions('ranges','days',d.range);
   ranking('sources',d.sources);
   drawMap();drawTrend();records();
@@ -203,12 +204,12 @@ for(const b of $('metric').children)b.onclick=()=>{metric=b.dataset.key;drawMap(
 $('export').onclick=()=>{
   if(!data)return;
   const rows=[
-    ['日期（北京时间）','独立 IP','GIF 下载','MP4 下载','其中互存','广告点击（每日 IP 去重）'],
-    ...data.timeline.map(r=>[new Date(r.day*86400000).toISOString().slice(0,10),r.visitors,r.gif,r.mp4,r.gallery,r.clicks]),
-    [],['时段','访客 IP','下载总数','广告点击合计','时段点击 IP','可统计访客 IP'],
-    [data.range?data.range+'天':'累计',data.visitors,data.downloads,data.adClicks,data.clicks,data.tracked],
-    [],['国家或地区','访客 IP','点击 IP'],...data.countries.map(r=>[region(r.name),r.visitors,r.clicks]),
-    [],['渠道','访客 IP','点击 IP'],...data.sources.map(r=>[channels[r.name],r.visitors,r.clicks])
+    ['日期（北京时间）','独立 IP','GIF 下载','MP4 下载','其中互存','广告点击（每日 IP 去重）','打赏点击（每日 IP 去重）'],
+    ...data.timeline.map(r=>[new Date(r.day*86400000).toISOString().slice(0,10),r.visitors,r.gif,r.mp4,r.gallery,r.clicks,r.tips]),
+    [],['时段','访客 IP','下载总数','广告点击合计','时段广告点击 IP','可统计访客 IP','打赏点击合计'],
+    [data.range?data.range+'天':'累计',data.visitors,data.downloads,data.adClicks,data.clicks,data.tracked,data.tipClicks],
+    [],['国家或地区','访客 IP','广告点击 IP'],...data.countries.map(r=>[region(r.name),r.visitors,r.clicks]),
+    [],['渠道','访客 IP','广告点击 IP'],...data.sources.map(r=>[channels[r.name],r.visitors,r.clicks])
   ];
   const csv=rows.map(row=>row.map(s=>'"'+String(s).replaceAll('"','""')+'"').join(',')).join('\r\n');
   const link=node('a');
