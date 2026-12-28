@@ -206,6 +206,22 @@ export function createHandler(service = createService(), counter = createCounter
           admin.logout(token);
           return json(200,{ok:true});
         }
+        if (path==='/api/admin/moderation') return json(200,counter.moderation());
+        if (path==='/api/admin/remove' || path==='/api/admin/unblock') {
+          const validSeq=n=>Number.isSafeInteger(n) && n>0;
+          let changed;
+          if(path==='/api/admin/remove') {
+            const {seqs,block}=body;
+            if(!Array.isArray(seqs) || !seqs.length || seqs.length>120 ||
+              !seqs.every(validSeq) || new Set(seqs).size!==seqs.length ||
+              typeof block!=='boolean') throw new AppError(400,'badLink');
+            changed=counter.removeShares(seqs,block);
+          } else {
+            if(!validSeq(body.seq)) throw new AppError(400,'badLink');
+            changed=counter.unblockShare(body.seq);
+          }
+          return changed ? json(200,counter.moderation()) : json(409,{ok:false});
+        }
         if (path!=='/api/admin/report' || ![0,1,7,30,90].includes(body.range)) throw new AppError(400,'badLink');
         return json(200,{...counter.report(body.range),edge:countryOf(req)});
       }

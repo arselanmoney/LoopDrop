@@ -105,3 +105,42 @@ a{color:var(--blue)}
  #tiles strong{font-size:26px}
  #login{margin-top:7vh;padding:24px}
 }
+dialog{color:inherit;background:white;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 18px 80px #0a1d4040;max-width:calc(100% - 24px);max-height:90dvh}
+dialog::backdrop{background:#0a19378c}
+#moderation{width:1100px}
+#moderation[open]{display:flex;flex-direction:column;overflow:hidden}
+#manageTitle{font-size:20px}
+#manageTools{padding:16px 0 12px}
+#findFile{width:145px;min-width:0}
+#manageStatus:not(:empty){margin-bottom:12px;color:var(--blue);font-size:14px}
+#fileGrid{overflow:auto;overscroll-behavior:contain;display:grid;gap:13px;grid-template-columns:repeat(auto-fill,minmax(min(154px,100%),1fr));padding:3px}
+#fileGrid>p{grid-column:1/-1;padding:32px;text-align:center}
+.fileCard{cursor:pointer;display:grid;position:relative;gap:3px;border:1px solid var(--line);border-radius:12px;min-width:0;padding:6px 6px 10px}
+.fileCard:hover{border-color:#97b9fc}
+.fileCard:has(:checked){background:#eff5ff;border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.fileCard strong,.fileCard small{padding:0 4px;overflow-wrap:anywhere}
+.fileCard strong{font-size:13px;margin-top:4px}
+dialog small{color:var(--muted);font-size:12px}
+dialog img{width:100%;aspect-ratio:1.4;object-fit:contain;background:#f1f5fc;display:block;border-radius:7px}
+dialog input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue);cursor:pointer;margin:0;flex:none}
+.fileCard input{position:absolute;left:12px;top:12px;box-shadow:0 1px 4px #24345142}
+#fileGrid.blocked{display:block}
+.blocked .heading{padding:8px;border-bottom:1px solid var(--line)}
+.blocked small{margin-right:auto}
+.danger{color:white;background:#c02c43;border-color:#c02c43}
+.danger:disabled{cursor:default;color:#9b4956;background:#fceaf0;border-color:#f6d2d9;opacity:1}
+.danger:hover:enabled{background:#a61830;color:white;border-color:#a61830}
+#verifyRemoval{width:470px}
+#verifyRemoval label{display:flex;gap:9px;cursor:pointer;align-items:center;margin:12px 0}
+#selectedFiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(87px,1fr));max-height:32dvh;overflow:auto;text-align:center;margin:15px 0}
+#removeDetail{font-size:13px;line-height:1.7}
+#verifyRemoval .tools{margin-top:20px;justify-content:flex-end}
+@media(max-width:700px){
+ dialog{padding:14px}
+ #fileGrid:not(.blocked){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #findFile{flex:1;width:90px}
+ #manageTools .tools{gap:6px}
+ dialog button{padding:8px 10px}
+ #moderation>.heading:first-child>div{flex:1}
+ #formats{flex-basis:100%}
+}

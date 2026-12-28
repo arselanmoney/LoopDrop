@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>数据后台 · LoopDrop</title>
 <link rel="icon" href="/logo.svg">
-<link rel="stylesheet" href="/admin.css?v=2">
-<script type="module" src="/admin.js?v=2"></script>
+<link rel="stylesheet" href="/admin.css?v=3">
+<script type="module" src="/admin.js?v=3"></script>
 </head>
 <body>
 <header><nav><a href="/"><img src="/logo.svg" alt="" width="30" height="30">LoopDrop</a><span>数据后台</span><button id="logout" hidden>退出登录</button></nav></header>
@@ -27,6 +27,7 @@
       <div id="ranges" class="switch" aria-label="统计周期">
         <button data-days="1">今天</button><button data-days="7">7 天</button><button data-days="30">30 天</button><button data-days="90">90 天</button><button data-days="0" aria-pressed="true">累计</button>
       </div>
+      <button id="manage" aria-haspopup="dialog">内容管理</button>
       <button id="refresh" title="刷新数据">刷新</button><button class="primary" id="export">导出 CSV</button>
     </div>
   </div>
@@ -68,4 +69,35 @@
   <footer><p id="start"></p><p>按北京时间统计。每日按 IP 去重，跨日范围内再次去重。地区为 IP 出口的估算位置，来源取首次记录，未提供来源的访问合并为直接访问。每日明细保留 90 天。</p><p>底图数据来自 <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a>，仅用于流量分布示意。</p></footer>
 </div>
 </main>
+<dialog id="moderation" aria-labelledby="manageTitle">
+  <div class="heading">
+    <div><h2 id="manageTitle">内容管理</h2><p>最近下载和热门榜的公开文件，按分享时间排列</p></div>
+    <button id="closeManager">关闭</button>
+  </div>
+  <div class="heading" id="manageTools">
+    <div class="switch" id="formats" role="group" aria-label="管理内容分类">
+      <button data-format="gif" aria-pressed="true">GIF</button>
+      <button data-format="mp4" aria-pressed="false">MP4</button>
+      <button data-format="blocked" aria-pressed="false">已拦截</button>
+    </div>
+    <div class="tools">
+      <input id="findFile" type="search" placeholder="按编号查找" aria-label="按文件编号查找">
+      <button id="reloadFiles">刷新</button>
+      <button id="removeFiles" class="danger" disabled>删除所选</button>
+    </div>
+  </div>
+  <p id="manageStatus" role="status"></p>
+  <div id="fileGrid" aria-label="公开文件"></div>
+</dialog>
+<dialog id="verifyRemoval" aria-labelledby="verifyTitle" aria-describedby="removeDetail">
+  <h2 id="verifyTitle">确认删除公开文件？</h2>
+  <div id="selectedFiles"></div>
+  <label id="pairOption"><input type="checkbox" id="withPair"><span id="pairText"></span></label>
+  <label><input type="checkbox" id="denyShare">拦截同源视频再次公开分享所删格式</label>
+  <p id="removeDetail"></p>
+  <div class="tools">
+    <button id="cancelRemove" autofocus>取消</button>
+    <button id="confirmRemove" class="danger">确认删除</button>
+  </div>
+</dialog>
 </body></html>

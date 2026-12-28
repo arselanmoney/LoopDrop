@@ -179,6 +179,66 @@ test('visitor IP comes from the configured proxy only, never arbitrary forwardin
   assert.equal(await visit({'x-real-ip':'192.0.2.1'}), 3);
 });
 
+test('admin deletion is authenticated, version-specific and atomic across both boards',async t=>{
+  const folder=await mkdtemp(join(tmpdir(),'loopdrop-remove-'));
+  const key=join(folder,'admin.key'),password='a'.repeat(64);
+  await writeFile(key,password);
+  const c=createCounter(join(folder,'test.sqlite'));
+  t.after(async()=>{c.close();await rm(folder,{recursive:true,force:true});});
+  const call=endpoint({},c,adminAccess(key));
+  const share=(format,value,source=value)=>{
+    const seq=c.recordDownload(format);
+    c.publish(seq,format,1,seq,Buffer.of(4),Buffer.of(value),Buffer.of(source));
+    return seq;
+  };
+  const gif=share('gif',1),mp4=share('mp4',1),other=share('gif',2);
+  const action='/api/admin/remove',list='/api/admin/moderation',unlock='/api/admin/unblock';
+  const request={seqs:[gif],block:false};
+  for(const route of [action,list,unlock])assert.equal((await call(route,request)).status,401);
+  const auth={'x-loopdrop-session':(await call('/api/admin/login',{password})).json.token};
+  assert.equal((await call(action,request,{...auth,'sec-fetch-site':'cross-site'})).status,403);
+  assert.notEqual((await call(action,null,auth)).status,200);
+  for(const body of [{},{seqs:[gif]},...[[0],[],[gif,gif],['1'],[1.5],Array.from({length:121},(_,i)=>i+1)].map(seqs=>({seqs,block:true}))])
+    assert.equal((await call(action,body,auth)).status,400);
+  const newer=share('gif',3,2);
+  assert.equal((await call(action,{seqs:[gif,other],block:true},auth)).status,409);
+  assert.ok(c.sharedFile(gif));
+  assert.deepEqual((await call(list,{},auth)).json.blocked,[]);
+  const before=c.downloads().total;
+  const result=await call(action,request,auth);
+  assert.equal(result.status,200);
+  assert.ok(result.json.items.some(r=>r.seq===mp4&&!r.alternate));
+  assert.ok(c.sharedFile(newer));
+  assert.equal((await call('/api/shared/'+gif+'.gif')).status,404);
+  assert.equal((await call('/api/previews/'+gif+'.gif')).status,404);
+  assert.equal((await call('/api/shared/'+mp4+'.mp4',null,{},'HEAD')).status,200);
+  assert.deepEqual(c.report(0).topGifs.map(x=>x.seq),[newer]);
+  assert.equal(c.downloads().total,before);
+  const again=share('gif',1);
+  assert.equal(c.downloads().items[0].downloads,2);
+  assert.equal((await call(action,{seqs:[again,mp4,newer],block:true},auth)).status,200);
+  c.close();
+  assert.equal(c.downloads().items.length,0);
+  assert.equal(c.downloads().total,before+1);
+  assert.equal(c.sharedFile(mp4),undefined);
+  assert.equal(c.preview(newer),undefined);
+  const blocked=(await call(list,{},auth)).json.blocked;
+  assert.equal(blocked.length,3);
+  assert.deepEqual(Object.keys(blocked[0]).sort(),['format','removed','seq']);
+  share('gif',9,1); share('mp4',1); share('gif',3,8);
+  assert.deepEqual(c.downloads(),{items:[],total:before+4});
+  assert.equal((await call(unlock,{seq:again},auth)).status,200);
+  assert.equal((await call(unlock,{seq:again},auth)).status,409);
+  assert.equal(c.downloads().items.length,0);
+  const republished=share('gif',9,1);
+  share('mp4',1);
+  assert.deepEqual(c.downloads().items.map(x=>x.seq),[republished]);
+  assert.equal(c.downloads().items[0].downloads,3);
+  await call('/api/admin/logout',{},auth);
+  assert.equal((await call(action,{seqs:[republished],block:true},auth)).status,401);
+  assert.ok(c.sharedFile(republished));
+});
+
 test('download total survives trimming, concurrent arrivals, opt-out and reopen', async t => {
   const folder = await mkdtemp(join(tmpdir(), 'loopdrop-downloads-'));
   const counter = createCounter(join(folder, 'stats.sqlite'));

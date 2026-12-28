@@ -28,6 +28,9 @@ function session(value){
   $('logout').hidden=$('dashboard').hidden=true;
   if (!token) {
     data=null;
+    review.close();
+    manager.close();
+    clearInventory();
     $('gifLeaders').replaceChildren();
     document.querySelector('tbody').replaceChildren();
     $('password').focus();
@@ -42,6 +45,7 @@ async function api(action,body={}){
     session('');
     throw new Error(action==='login'?'管理密码不正确。':'登录已过期，请重新登录。');
   }
+  if(response.status===409) throw new Error('部分文件已被替换或移除，本次操作未执行。');
   if(response.status===429) throw new Error('请求过于频繁，请稍等一分钟。');
   if(!response.ok) throw new Error('请求失败，请稍后重试。');
   return response.json();
@@ -212,6 +216,160 @@ $('export').onclick=()=>{
   link.download='LoopDrop-'+date(data.now).slice(0,10)+'-'+(data.range||'all')+'.csv';
   link.click();setTimeout(()=>URL.revokeObjectURL(link.href),10000);
 };
+// The manager uses the live gallery, independent of the analytics date range.
+const manager=$('moderation'), review=$('verifyRemoval');
+let inventory, format='gif', managing=false;
+const chosen=new Map();
+function clearInventory(){
+  inventory=null;
+  chosen.clear();
+  $('fileGrid').replaceChildren();
+  $('selectedFiles').replaceChildren();
+  $('findFile').value='';
+  show('manageStatus','');
+}
+function selection(){
+  $('removeFiles').hidden=format==='blocked';
+  $('removeFiles').disabled=managing||!chosen.size;
+  show('removeFiles',chosen.size?'删除所选 ('+chosen.size+')':'删除所选');
+}
+function thumbnail(file){
+  const img=node('img');
+  img.loading='lazy';
+  img.alt=file.format.toUpperCase()+' #'+file.seq;
+  img.src='/api/previews/'+file.seq+'.gif';
+  return img;
+}
+function fileCard(file,pair){
+  const label=node('label'),check=node('input');
+  check.type='checkbox';
+  check.checked=chosen.has(file.seq);
+  check.setAttribute('aria-label','选择 '+file.format.toUpperCase()+' #'+file.seq);
+  check.onchange=()=>{
+    if(check.checked) chosen.set(file.seq,{file,pair});
+    else chosen.delete(file.seq);
+    selection();
+  };
+  label.className='fileCard';
+  label.append(check,thumbnail(file),node('strong','#'+file.seq+' · '+fmt(file.downloads)+' 次下载'),
+    node('small',date(file.time).slice(5)+(pair?' · 含 '+pair.format.toUpperCase():'')));
+  return label;
+}
+function drawFiles(){
+  if(!inventory)return;
+  const grid=$('fileGrid'),needle=$('findFile').value.trim().replace(/^#/,'');
+  setOptions('formats','format',format);
+  const tabs={gif:[],mp4:[],blocked:inventory.blocked};
+  for(const card of inventory.items){
+    tabs[card.format].push({file:card,pair:card.alternate});
+    if(card.alternate) tabs[card.alternate.format].push({file:card.alternate,pair:card});
+  }
+  for(const btn of $('formats').children){
+    const key=btn.dataset.format;
+    btn.textContent=(key==='blocked'?'已拦截':key.toUpperCase())+' '+tabs[key].length;
+  }
+  grid.classList.toggle('blocked',format==='blocked');
+  grid.replaceChildren();
+  if(format==='blocked'){
+    for(const entry of tabs.blocked){
+      if(!String(entry.seq).includes(needle))continue;
+      const row=node('div'),unlock=node('button','解除拦截');
+      row.className='heading';
+      unlock.onclick=()=>{
+        if(confirm('允许再次分享 '+entry.format.toUpperCase()+' #'+entry.seq+' 对应的内容？原文件不会自动恢复。'))
+          manageRequest('unblock',{seq:entry.seq},'已解除拦截，原文件不会自动恢复。');
+      };
+      row.append(node('strong',entry.format.toUpperCase()+' #'+entry.seq),node('small',date(entry.removed)),unlock);
+      grid.append(row);
+    }
+  }else{
+    for(const {file,pair} of tabs[format].sort((a,b)=>b.file.seq-a.file.seq)){
+      if(String(file.seq).includes(needle))grid.append(fileCard(file,pair));
+    }
+  }
+  if(!grid.childElementCount)grid.append(node('p',needle?'没有匹配的编号。':format==='blocked'?'暂无拦截记录。':'暂无公开文件。'));
+  selection();
+}
+async function manageRequest(action='moderation',body={},notice=''){
+  if(managing||!token)return;
+  const auth=token;
+  managing=true;
+  $('manageTools').inert=$('fileGrid').inert=true;
+  $('closeManager').disabled=true;
+  show('manageStatus',action==='moderation'?'正在加载…':'正在处理…');
+  try{
+    const result=await api(action,body);
+    if(token!==auth)return;
+    inventory=result;
+    chosen.clear();
+    drawFiles();
+    show('manageStatus',notice);
+    if(action==='remove')await refresh();
+  }catch(err){
+    if(token===auth){
+      chosen.clear();
+      inventory=null;
+      $('fileGrid').replaceChildren();
+      show('manageStatus',err.message+' 请刷新列表后核对。');
+    }else if(!token)message(err.message);
+  }finally{
+    managing=false;
+    $('manageTools').inert=$('fileGrid').inert=false;
+    $('closeManager').disabled=false;
+    selection();
+  }
+}
+$('manage').onclick=()=>{
+  format='gif';
+  manager.showModal();
+  manageRequest();
+};
+$('closeManager').onclick=()=>manager.close();
+manager.oncancel=e=>{if(managing)e.preventDefault()};
+manager.onclose=clearInventory;
+$('reloadFiles').onclick=()=>manageRequest();
+for(const btn of $('formats').children)btn.onclick=()=>{
+  if(format===btn.dataset.format)return;
+  format=btn.dataset.format;
+  chosen.clear();
+  $('findFile').value='';
+  show('manageStatus','');
+  drawFiles();
+  $('fileGrid').scrollTop=0;
+};
+$('findFile').oninput=()=>{chosen.clear();drawFiles()};
+function targets(){
+  return [...chosen.values()].flatMap(({file,pair})=>
+    $('withPair').checked&&pair?[file.seq,pair.seq]:[file.seq]);
+}
+function reviewCount(){
+  const count=targets().length;
+  show('removeDetail','将删除 '+count+' 份公开文件及其预览，原链接随即失效。保留历史下载次数，后台无法撤销删除。');
+  show('confirmRemove','确认删除 '+count+' 份');
+}
+$('removeFiles').onclick=()=>{
+  if(!chosen.size||managing)return;
+  const entries=[...chosen.values()],pairs=entries.filter(x=>x.pair);
+  $('selectedFiles').replaceChildren(...entries.map(({file})=>{
+    const item=node('div');
+    item.append(thumbnail(file),node('small',file.format.toUpperCase()+' #'+file.seq));
+    return item;
+  }));
+  $('pairOption').hidden=!pairs.length;
+  $('withPair').checked=$('denyShare').checked=false;
+  show('pairText','同时删除 '+pairs.length+' 份同源 '+(format==='gif'?'MP4':'GIF'));
+  reviewCount();
+  review.showModal();
+};
+$('withPair').onchange=reviewCount;
+$('cancelRemove').onclick=()=>review.close();
+review.onclose=()=>$('selectedFiles').replaceChildren();
+$('confirmRemove').onclick=()=>{
+  const seqs=targets(),block=$('denyShare').checked;
+  review.close();
+  manageRequest('remove',{seqs,block},'已删除 '+seqs.length+' 份公开文件'+(block?'，并已拦截再次分享。':'。'));
+};
+
 try{token=sessionStorage.getItem('loopdrop.admin')||''}catch{}
 if(token){$('logout').hidden=false;refresh()}else session('');
 // Refresh on the first tick after midnight, including when the tab becomes visible again.
